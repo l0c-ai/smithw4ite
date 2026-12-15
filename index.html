@@ -103,6 +103,11 @@ textarea{min-height:120px;resize:vertical}
 .msg.ai{background:#F4F1E6;align-self:flex-start}
 .msg.ai b{display:block;color:#6A2C91;font-size:12px}
 .msg.me{background:#FFFFC0;align-self:flex-end}
+.msg.ai .say{display:none}
+.msg.ai .say.on,.msg.ai .say.shown{display:block}
+.msg.ai>span,.msg.me{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.msgmenu{position:fixed;z-index:60;display:flex;flex-direction:column;gap:4px;padding:5px;background:#FFFF00;border:1px solid #000;box-shadow:2px 2px 0 #000}
+.msgmenu .btn{min-height:36px;padding:2px 12px;text-align:left;white-space:nowrap}
 .msg.ai .say{display:block;margin-top:5px;font:inherit;font-size:12px;padding:1px 8px;cursor:pointer}
 .msg.ai .say:disabled{cursor:default}
 .btn.mic.on{background:#FFFFC0;font-weight:bold}
@@ -2117,6 +2122,55 @@ connectAI();
   if(ds.photo&&!t.classList.contains('gone')){phUrl(ds.photo).then(u=>{if(!u)return;openLB(null,false,u,'Your photo');lb.classList.remove('hidename')})}});
  pin.addEventListener('change',async()=>{const fs=[...(pin.files||[])].slice(0,2-pendPics.length);for(const f of fs){try{const b=await shrinkPhoto(f),k='ph'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await phPut(k,b);pendPics.push(k)}catch(e){alert('That picture couldn\'t be opened. Try a JPEG or PNG photo.')}}tidy();const ta=document.querySelector('#cm,#spm');if(ta)ta.focus({preventScroll:true})});
 }
+
+/* Tap an answer: Read aloud, Rephrase, Copy */
+(function(){
+  const txt=m=>{const sp=m.querySelector(':scope>span');if(!sp)return '';const c=sp.cloneNode(true);c.querySelectorAll('.chatpic').forEach(x=>x.remove());return c.textContent.replace(/\[card:[^\]\n]*\]?/gi,'').replace(/\n{3,}/g,'\n\n').trim()};
+  const txtMe=m=>{const c=m.cloneNode(true);c.querySelectorAll('.pics,.chatpic').forEach(x=>x.remove());return c.textContent.trim()};
+  let menu=null,from=null;
+  const close=()=>{if(menu){menu.remove();menu=null}const f=from;from=null;return f};
+  const chatOf=m=>{let p=m.parentElement;while(p&&!p.querySelector('#cm,#spm'))p=p.parentElement;if(!p)return null;const ta=p.querySelector('#cm,#spm');const sb=p.querySelector(ta.id==='cm'?'[data-send]':'[data-spsend]');return sb?{ta,sb}:null};
+  const live=c=>!!c&&!c.sb.disabled&&!c.sb.hidden;
+  const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}
+    try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return !!ok}catch(e){return false}};
+  const rephrase=(m,t)=>{const c=chatOf(m);if(!live(c))return;
+    const mine=[...document.querySelectorAll('.msg.ai')].filter(x=>{const k=chatOf(x);return k&&k.ta===c.ta&&txt(x)});
+    const last=mine[mine.length-1]===m;
+    let start=t.replace(/\s+/g,' ');if(start.length>70)start=start.slice(0,70).replace(/\s\S*$/,'')+'…';
+    const ask=last?'Could you say that last answer again in different words?':'Could you say your earlier answer that starts "'+start+'" again in different words?';
+    const draft=c.ta.value;c.ta.value=ask;c.sb.click();
+    if(draft.trim())setTimeout(()=>{const f=document.getElementById(c.ta.id);if(f&&!f.value)f.value=draft},60)};
+  const rewrite=(m,t)=>{const c=chatOf(m);if(!c)return;const ta=c.ta,d=ta.value.trim();ta.value=d?d+'\n\n'+t:t;
+    ta.dispatchEvent(new Event('input',{bubbles:true}));try{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}};
+  const showSay=b=>{b.classList.add('shown');const lab=b.dataset.lab||b.textContent;
+    const ob=new MutationObserver(()=>{if(!b.classList.contains('on')&&b.textContent===lab){b.classList.remove('shown');ob.disconnect()}});
+    ob.observe(b,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']})};
+  const open=(m,x,y)=>{close();const me=m.classList.contains('me'),t=me?txtMe(m):txt(m);if(!t||t==='Thinking…')return;
+    const box=document.createElement('div');box.className='msgmenu';box.setAttribute('role','menu');box.setAttribute('aria-label',me?'Your message options':'Answer options');
+    const add=(lab,fn,dis)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('role','menuitem');b.textContent=lab;b.disabled=!!dis;b.addEventListener('click',e=>{e.stopPropagation();fn(b)});box.append(b);return b};
+    const say=me?null:m.querySelector(':scope>.say');
+    if(say){const playing=typeof SAY!=='undefined'&&SAY.btn===say;add(playing?'■ Stop reading':'▶ Read aloud',()=>{close();if(!playing)showSay(say);say.click()},say.disabled&&!playing)}
+    const c=chatOf(m);
+    if(c&&me)add('✎ Rewrite',()=>{close();rewrite(m,t)});
+    else if(c)add('↻ Rephrase',()=>{close();rephrase(m,t)},!live(c));
+    add('Copy',async b=>{const ok=await copy(t);b.textContent=ok?'Copied':'Couldn\'t copy';setTimeout(()=>{if(menu===box)close()},900)});
+    document.body.append(box);menu=box;from=m;
+    const W=innerWidth,H=innerHeight,w=box.offsetWidth,h=box.offsetHeight;
+    box.style.left=Math.max(6,Math.min(x-w/2,W-w-6))+'px';
+    box.style.top=Math.max(6,(y+12+h<H-6)?y+12:y-h-12)+'px';
+    const f=box.querySelector('button:not(:disabled)');if(f&&window.matchMedia&&!matchMedia('(hover:none)').matches)f.focus({preventScroll:true})};
+  document.addEventListener('click',e=>{const t=e.target;
+    if(menu&&t&&t.closest&&t.closest('.msgmenu'))return;
+    const was=menu?close():null;
+    const m=t&&t.closest&&t.closest('.msg.ai,.msg.me');if(!m||(m.classList.contains('ai')&&!m.querySelector(':scope>span')))return;
+    if(t.closest('a,button,input,textarea,select,img,.chatpic,.say'))return;
+    const sel=getSelection&&getSelection();if(sel&&!sel.isCollapsed&&String(sel).trim())return; // selecting text to copy
+    if(was===m)return; // second tap closes
+    open(m,e.clientX||m.getBoundingClientRect().left+40,e.clientY||m.getBoundingClientRect().top+20)});
+  addEventListener('scroll',()=>close(),true);addEventListener('resize',()=>close());addEventListener('hashchange',()=>close());
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu){const m=close();if(m)m.focus&&m.focus()}});
+})();
+
 }
 </script>
 <div class="scrollbtns" hidden><button type="button" class="btn" id="sbtop" aria-label="Scroll to top">&#9650;&#xFE0E;</button><button type="button" class="btn" id="sbbot" aria-label="Scroll to bottom">&#9660;&#xFE0E;</button></div>
