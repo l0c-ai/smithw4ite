@@ -1074,9 +1074,9 @@ function remBlock(){const r=LS.get('sw.remind',{on:false,time:'09:00'});return `
 <p><label for="remtime">At</label> <input type="time" id="remtime" value="${esc(r.time)}"></p>
 <p class="small" id="remmsg" role="status">${r.on?'On, every day at '+niceTime(r.time)+'.':''}</p>`}
 /* Read aloud */
-const VOICES=[['','Smithw4ite\'s usual voice'],['marin','Marin'],['cedar','Cedar'],['alloy','Alloy'],['ash','Ash'],['ballad','Ballad'],['coral','Coral'],['echo','Echo'],['fable','Fable'],['nova','Nova'],['onyx','Onyx'],['sage','Sage'],['shimmer','Shimmer'],['verse','Verse']];
+const VOICES=[['','Smithw4ite\'s usual voice (Sulafat, warm)'],['Vindemiatrix','Vindemiatrix, gentle'],['Achernar','Achernar, soft'],['Aoede','Aoede, breezy'],['Achird','Achird, friendly'],['Despina','Despina, smooth'],['Algieba','Algieba, smooth'],['Callirrhoe','Callirrhoe, easy-going'],['Umbriel','Umbriel, easy-going'],['Leda','Leda, youthful'],['Gacrux','Gacrux, mature'],['Sadaltager','Sadaltager, knowledgeable'],['Kore','Kore, firm'],['Charon','Charon, informative'],['Puck','Puck, upbeat']];
 function voiceBlock(){const v=LS.get('sw.voice','');return `<h3>Read-aloud voice</h3>
-<p>The voice that reads an answer when you tap Play.</p>
+<p>The voice that reads an answer when you tap it and choose Read aloud.</p>
 <p><label for="voicesel">Voice</label> <select id="voicesel">${VOICES.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('')}</select></p>
 <div class="btns"><button class="btn say" data-sayvoice>Hear this voice</button></div>
 <p class="small" id="voicemsg" role="status"></p>`}
