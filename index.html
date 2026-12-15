@@ -2123,7 +2123,8 @@ connectAI();
 <script>
 (()=>{const w=document.querySelector('.scrollbtns'),t=document.getElementById('sbtop'),b=document.getElementById('sbbot');
 const H=()=>Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);
-const upd=()=>{const y=window.scrollY,vh=window.innerHeight,lb=document.querySelector('.lb:not([hidden])');w.hidden=H()<vh*1.5||!!document.querySelector('#view .chatwrap')||!!(lb&&lb.offsetParent!==null&&getComputedStyle(lb).display!=='none');t.disabled=y<40;b.disabled=y+vh>H()-40};
+const upd=()=>{const y=window.scrollY,vh=window.innerHeight,lb=document.querySelector('.lb:not([hidden])');w.hidden=H()<vh*1.5||!!document.querySelector('#view .chatwrap')||!!(lb&&lb.offsetParent!==null&&getComputedStyle(lb).display!=='none');t.disabled=y<40;b.disabled=y+vh>H()-40;sbside()};
+function sbside(){if(w.hidden)return;const sd=document.querySelector('.side'),r=sd&&sd.offsetParent!==null?sd.getBoundingClientRect():null;if(r&&r.width){w.style.right='auto';w.style.left=Math.max(4,Math.round(r.right-w.offsetWidth))+'px'}else{w.style.left='';w.style.right=''}}
 t.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 b.addEventListener('click',()=>window.scrollTo({top:H(),behavior:'smooth'}));
 window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);
