@@ -54,6 +54,67 @@
   }
   ai.limits=async()=>({images:{maxCount:4,maxInputBytes:2000000}});
   window.SW_AI=ai;
+  // Read aloud: the key server turns an answer into speech (paid voice, from Ano's key).
+  async function speak(text,opts){
+    opts=opts||{};
+    if(!C.server)throw err('offline');
+    const h={'content-type':'application/json','x-device':devId,'x-app':C.token||''},code=getCode();
+    if(code)h['x-code']=encodeURIComponent(code);
+    let r;
+    try{r=await fetch(C.server.replace(/\/+$/,'')+'/speak',{method:'POST',headers:h,body:JSON.stringify({text:String(text||'').slice(0,4000),voice:opts.voice||''}),signal:opts.signal})}
+    catch(e){if(opts.signal&&opts.signal.aborted)throw err('cancelled');throw err('offline')}
+    if(!r.ok){let j={};try{j=await r.json()}catch(e){}
+      const c=j.error;if(c==='need_code'||c==='bad_code'){setCode('');throw err(c)}
+      if(c==='daily_limit'||c==='too_long')throw err(c);
+      if(r.status===404)throw err('speech_off');
+      throw err('upstream')}
+    const b=await r.blob();
+    if(!b.size)throw err('upstream');
+    return b.type?b:new Blob([b],{type:'audio/mpeg'});
+  }
+  window.SW_SPEAK=speak;
+  // Voice chat: the phone's or browser's own speech-to-text (free).
+  const WebSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const srLang=()=>navigator.language||'en-US';
+  const NSR=()=>{const c=window.Capacitor;return c&&c.Plugins&&c.Plugins.SpeechRecognition};
+  async function listenNative(o){
+    const N=NSR();if(!N)throw err('listen_failed');
+    let p={};try{p=await N.checkPermissions()}catch(e){}
+    if(!p||p.speechRecognition!=='granted'){try{p=await N.requestPermissions()}catch(e){p={}}}
+    if(!p||p.speechRecognition!=='granted')throw err('mic_denied');
+    let text='',ended=false,quiet=false,user=false,heardEnd=false,t1=null,poll=null;const subs=[];
+    const drop=()=>{clearInterval(poll);clearTimeout(t1);for(const x of subs)Promise.resolve(x).then(h=>h&&h.remove&&h.remove()).catch(()=>{})};
+    const finish=()=>{if(ended)return;ended=true;drop();if(!quiet&&o.onEnd)o.onEnd(text,user?'user':text?'ended':'nothing')};
+    const soon=ms=>{if(ended)return;clearTimeout(t1);t1=setTimeout(finish,ms)};
+    try{
+      subs.push(N.addListener('partialResults',d=>{const m=d&&d.matches&&d.matches[0];if(!m||ended)return;text=m;if(o.onText)o.onText(text);if(heardEnd)soon(400)}));
+      subs.push(N.addListener('listeningState',d=>{if(d&&d.status==='stopped'){heardEnd=true;soon(1500)}}));
+      await N.start({language:srLang(),maxResults:1,partialResults:true,popup:false});
+    }catch(e){ended=true;drop();throw err('listen_failed')}
+    poll=setInterval(async()=>{if(ended)return;try{const r=await N.isListening();if(r&&!r.listening&&!heardEnd){heardEnd=true;soon(1500)}}catch(e){}},1000);
+    return {stop(){if(ended)return;user=true;heardEnd=true;try{N.stop()}catch(e){}soon(1500)},
+            cancel(){if(ended)return;quiet=true;try{N.stop()}catch(e){}finish()}};
+  }
+  function listenWeb(o){
+    return new Promise((res,rej)=>{
+      let r;try{r=new WebSR()}catch(e){rej(err('listen_failed'));return}
+      let fin='',cur='',started=false,ended=false,quiet=false,user=false,bad='';
+      const text=()=>(fin+' '+cur).replace(/\s+/g,' ').trim();
+      const h={stop(){if(ended)return;user=true;try{r.stop()}catch(e){}},cancel(){if(ended)return;quiet=true;try{r.abort()}catch(e){}}};
+      r.lang=srLang();r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+      r.onstart=()=>{started=true;res(h)};
+      r.onresult=e=>{fin='';cur='';for(let i=0;i<e.results.length;i++){const x=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=' '+x;else cur+=' '+x}if(o.onText&&!quiet)o.onText(text())};
+      r.onerror=e=>{bad=e&&e.error||'x'};
+      r.onend=()=>{if(ended)return;ended=true;
+        if(!started){rej(err(bad==='not-allowed'||bad==='service-not-allowed'?'mic_denied':bad==='network'?'offline':'listen_failed'));return}
+        if(!quiet&&o.onEnd)o.onEnd(text(),user?'user':text()?'ended':'nothing')};
+      try{r.start()}catch(e){ended=true;rej(err('listen_failed'))}
+    });
+  }
+  window.SW_LISTEN={
+    async available(){if(window.Capacitor){const N=NSR();if(!N)return false;try{return !!(await N.available()).available}catch(e){return false}}return !!WebSR},
+    start(o){o=o||{};return window.Capacitor?listenNative(o):WebSR?listenWeb(o):Promise.reject(err('listen_failed'))}
+  };
   // Messages for a missing or wrong friend code.
   addEventListener('DOMContentLoaded',()=>{try{ERR.need_code='Smithw4ite needs the friend code from Ano\'s message. Send your message again to type it in.';ERR.bad_code='That friend code didn\'t work. Send your message again to type it in.'}catch(e){}});
 

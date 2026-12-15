@@ -103,9 +103,24 @@ textarea{min-height:120px;resize:vertical}
 .msg.ai{background:#F4F1E6;align-self:flex-start}
 .msg.ai b{display:block;color:#6A2C91;font-size:12px}
 .msg.me{background:#FFFFC0;align-self:flex-end}
+.msg.ai .say{display:block;margin-top:5px;font:inherit;font-size:12px;padding:1px 8px;cursor:pointer}
+.msg.ai .say:disabled{cursor:default}
+.btn.mic.on{background:#FFFFC0;font-weight:bold}
+.lb .lbside .msg.ai .say{color:#000;text-shadow:none}
 .msg.err{background:#fff;border-style:dashed}
 .chat-in textarea{min-height:76px}
 .chatwrap{display:flex;gap:6px;align-items:stretch;margin:8px 0}
+.chatpic{display:block;margin:6px 0;padding:0;border:0;background:none;cursor:zoom-in;text-align:left;font:inherit;color:inherit;line-height:1.2;white-space:normal}
+.chatpic img{display:block;width:96px;height:auto;aspect-ratio:3/5;border:1px solid #000;background:#E6E6E6}
+.chatpic.flip img{transform:rotate(180deg)}
+.chatpic span{display:block;font-size:12px;margin-top:2px}
+.pics{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.chatpic.photo{margin:0}
+.chatpic.photo img{width:auto;height:auto;max-width:180px;max-height:180px;aspect-ratio:auto}
+.chatpic.gone{cursor:default;font-size:12px;font-style:italic}
+.pendpics{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.pendpics img{display:block;max-width:72px;max-height:72px;border:1px solid #000}
+.pendpics .btn{min-height:32px;padding:2px 8px}
 .chatwrap:has(.chat:empty){display:none}
 .chatnav{flex:none;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
 .chatnav .btn{width:36px;height:36px;min-height:36px;padding:0;font-size:14px;line-height:1}
@@ -407,7 +422,7 @@ async function delReading(id){
 let ai=null,aiState='unknown';
 /* --- letting Smithw4ite see the card scans --- */
 const IMGC=new Map();let imgCaps,imgOff=false;
-async function imgLim(){if(imgCaps!==undefined)return imgCaps;try{const l=ai&&ai.limits?await ai.limits():null;imgCaps=l&&l.images&&l.images.maxCount>0?l.images:null}catch(e){imgCaps=null}return imgCaps}
+async function imgLim(){if(imgCaps)return imgCaps;let l=null;try{l=ai&&ai.limits?await ai.limits():null}catch(e){l=null}if(l&&l.images&&l.images.maxCount>0)imgCaps=l.images;return imgCaps||{maxCount:4,maxInputBytes:2000000}}
 async function mkCardImg(id,rev,h){
   const url='img/f/'+id+'.jpg';
   try{
@@ -425,24 +440,39 @@ function cardImg(id,rev,h){const k=id+'|'+(rev?1:0)+'|'+h;if(!IMGC.has(k))IMGC.s
 async function seeCards(list,opt={}){
   if(imgOff||!ai||!list||!list.length)return null;
   const lim=await imgLim();if(!lim)return null;
-  const seen=new Set();list=list.filter(x=>{if(!x||!BY[x.id])return false;const k=x.id+(x.rev?'r':'');if(seen.has(k))return false;seen.add(k);return true}).slice(0,lim.maxCount);
-  if(!list.length)return null;
+  const seen=new Set();list=list.filter(x=>{if(!x||!BY[x.id])return false;const k=x.id+(x.rev?'r':'');if(seen.has(k))return false;seen.add(k);return true});
+  const cv=opt.d&&Array.isArray(opt.d.chat)?opt.d:null,n=cv?cv.chat.length:0,had={};
+  if(cv&&cv.seenCards&&typeof cv.seenCards==='object')for(const [k,at] of Object.entries(cv.seenCards))if(typeof at==='number'&&at<=n&&n-at<26)had[k]=at;
+  const kOf=x=>x.id+(x.rev?'r':''),old=list.filter(x=>kOf(x) in had);list=list.filter(x=>!(kOf(x) in had)).slice(0,lim.maxCount);
+  const oldNote=old.length?`\n\nEarlier in this conversation you were shown the scan of ${old.map(x=>BY[x.id].name+(x.rev?' (reversed)':'')).join(', ')}. You have already looked at ${old.length===1?'it':'them'}, so don't describe ${old.length===1?'that card\'s':'those cards\''} picture again; build on what has already been said, and talk about a detail only when they ask about it.`:'';
+  if(cv)cv.seenCards=had;
+  if(!list.length)return oldNote?{images:[],note:oldNote}:null;
   const h=list.length===1?1400:list.length<=3?1100:800;
   const got=await Promise.all(list.map(x=>cardImg(x.id,!!x.rev,h)));
   const ok=[];got.forEach((g,i)=>{if(g&&(!lim.maxInputBytes||g.b.size<=lim.maxInputBytes))ok.push({...list[i],...g})});
-  if(!ok.length)return null;
+  if(!ok.length)return oldNote?{images:[],note:oldNote}:null;
   const lines=ok.map((x,i)=>`${i+1}. ${BY[x.id].name}${x.rev?(x.turned?' (reversed: shown upside down, the way they drew it)':' (they drew it reversed; the scan is shown the right way up)'):''}${x.why?` — ${x.why}`:''}`).join('\n');
-  const note=`\n\nYou can see the cards. With the latest message the app has attached ${ok.length===1?'a scan':ok.length+' scans'} of Pamela Colman Smith's 1909 artwork, in this order:\n${lines}\nLook at ${ok.length===1?'this picture':'these pictures'} yourself and use what is really in ${ok.length===1?'it':'them'}: check the details they mention, answer questions about the artwork, and gently correct a detail that isn't there. Never say you can't see an attached card. Where these instructions say to describe the artwork only as far as you're sure of it, the scan is now your source for the attached cards; for any other card that caution still holds. Keep the teaching order: let them look and say what they see first, and don't describe a picture for them before they've had their go, unless they ask.${opt.hideName?' The scan shows the card\'s printed title at the bottom; don\'t read it out or name the card before the lesson reaches part 2.':''}`;
-  return {images:ok.map(x=>x.b),note};
+  const note=`\n\nYou can see the cards. With the latest message the app has attached ${ok.length===1?'a scan':ok.length+' scans'} of Pamela Colman Smith's 1909 artwork, in this order:\n${lines}\nLook at ${ok.length===1?'this picture':'these pictures'} yourself and use what is really in ${ok.length===1?'it':'them'}: check the details they mention, answer questions about the artwork, and gently correct a detail that isn't there. Never say you can't see an attached card. Where these instructions say to describe the artwork only as far as you're sure of it, the scan is now your source for the attached cards; for any other card that caution still holds. Keep the teaching order: let them look and say what they see first, and don't describe a picture for them before they've had their go, unless they ask. Describe a picture at most once in this conversation: these scans are sent only this time, so in later replies don't describe ${ok.length===1?'it':'them'} again unless they ask.${opt.hideName?' The scan shows the card\'s printed title at the bottom; don\'t read it out or name the card before the lesson reaches part 2.':''}`;
+  return {images:ok.map(x=>x.b),note:note+oldNote,mark(){if(cv){cv.seenCards=cv.seenCards||{};for(const x of ok)cv.seenCards[kOf(x)]=n}}};
 }
 async function aiSee(turns,opts,see){
-  if(!see)return ai(turns,opts);
-  const t=turns.slice();t[0]={role:t[0].role,content:t[0].content+see.note};
-  try{return await ai(t,{...opts,images:see.images})}
-  catch(e){if(e&&!e.text&&(e.code==='images_unavailable'||e.code==='image_rejected')){if(e.code==='images_unavailable')imgOff=true;if(opts.signal&&opts.signal.aborted)throw e;return ai(turns,opts)}throw e}
+  const pi=lastPicTurn(turns),pk=pi>=0?turns[pi].pics:null;
+  const base=turns.map((x,i)=>({role:x.role,content:String(x.content==='(photo)'?'':x.content)+(x.pics&&x.pics.length?`\n[${x.pics.length===1?'a photo':x.pics.length+' photos'} they took themselves${i===pi?'':', sent with an earlier message; you have already seen it and answered, so this is not a new photo'}]`:'')}));
+  base[0]={role:base[0].role,content:base[0].content+PICRULES};
+  const lim=(pk&&ai)?await imgLim():null;
+  const blobs=lim?(await Promise.all(pk.map(phGet))).filter(b=>b&&(!lim.maxInputBytes||b.size<=lim.maxInputBytes)).slice(0,lim.maxCount):[];
+  if(!see&&!blobs.length){const nb=base.slice();if(pk&&pk.length)nb[0]={role:nb[0].role,content:nb[0].content+'\n\nThey sent a photo, but it could not be shown to you this time. Tell them plainly that you couldn\'t see their photo, and ask them to describe it.'};return ai(nb,opts)}
+  let imgs=see?see.images.slice():[],note=see?see.note:'';
+  if(blobs.length){const room=Math.max(0,lim.maxCount-blobs.length);if(imgs.length>room){note=room?note+`\n(Only the first ${room} of those card scans fit this time.)`:'';imgs=imgs.slice(0,room)}
+    note+=`\n\n${imgs.length?'After the card scans, the last':'With their latest messages the app has attached'} ${blobs.length===1?'picture is a photo':blobs.length+' pictures are photos'} they took themselves${pi===base.length-1?'':' a little earlier in this conversation'}, for example of their own cards or a spread on their table. Look at it closely and talk about what is really there. It may show a different deck from Pamela Colman Smith's; if so, say so and work with what you see. If something in it is unclear, ask.`;
+    imgs=imgs.concat(blobs)}
+  const t=base.slice();t[0]={role:t[0].role,content:t[0].content+note};
+  try{const r=await ai(t,{...opts,images:imgs});if(see&&see.mark&&imgs.length)see.mark();return r}
+  catch(e){if(e&&!e.text&&(e.code==='images_unavailable'||e.code==='image_rejected')){if(e.code==='images_unavailable')imgOff=true;if(opts.signal&&opts.signal.aborted)throw e;
+    const nb=base.slice();if(blobs.length)nb[0]={role:nb[0].role,content:nb[0].content+'\n\nThey sent a photo, but it could not be shown to you this time. Tell them plainly that you couldn\'t see their photo, and ask them to describe it.'};return ai(nb,opts)}throw e}
 }
 function lessonSee(L){const c=BY[L.cardId];if(!c)return [];const [a,b]=nbrs(c);return [{id:c.id},a&&{id:a.id,why:'the card before it'},b&&{id:b.id,why:'the card after it'}].filter(Boolean)}
-function talkSee(){const ids=[];for(const m of talk.chat.slice(-10).reverse())for(const id of mentioned(m.content))if(!ids.includes(id))ids.push(id);const l=ids.slice(0,3).map(id=>({id}));if(draft&&draft.cardId)l.push({id:draft.cardId,rev:!!draft.reversed,why:'their daily pull in progress'});return l}
+function talkSee(){const ids=[];for(const m of talk.chat.slice(-10).reverse())if(m.role==='user')for(const id of mentioned(m.content))if(!ids.includes(id))ids.push(id);const l=ids.slice(0,3).map(id=>({id}));if(draft&&draft.cardId)l.push({id:draft.cardId,rev:!!draft.reversed,why:'their daily pull in progress'});return l}
 function spSee(s){
   const l=[];
   if(s.type==='gm'){const g=s.gm;if(!g)return l;const t=g.order[g.at],L=g.lay[t];
@@ -890,11 +920,11 @@ V.talk=()=>{
   if(aiState==='unknown')return head+'<p>Connecting…</p>';
   if(aiState==='off')return head+'<p>The conversation needs Claude, which isn\'t reachable from here right now. Open the app on claude.ai while signed in to try again.</p>';
   return head+(talk.chat.length?'':`<p><b>Try asking:</b></p><div class="btns">${['Help me shape a question for a reading','What\'s the story behind the Fool?','How do I read reversed cards?','Which cards keep coming up for me?','What do the pillars on the High Priestess mean?'].map(x=>`<button class="btn" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div>`)+
-`<div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="chat" aria-live="polite"></div></div>
+`<div class="talkcard"><div id="tbody"><div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="chat" aria-live="polite"></div></div>
 <div class="chat-in"><label for="cm" class="small"><b>Your message</b> <span class="muted">(Enter sends)</span></label><textarea id="cm"></textarea>
 <div class="btns"><button class="btn pri" data-send>Send</button><button class="btn" data-stop hidden>Stop</button>${talk.chat.length?'<button class="btn" data-newtalk>New conversation</button>':''}</div></div>
 ${(()=>{const f=talkFinal();return f?`<div class="box"><b>Your question</b><p style="margin:6px 0 0">${esc(f)}</p><div class="btns"><button class="btn pri" data-pullq>${draft&&draft.cardId?'Start a new pull with it':'Start a daily pull with it'}</button></div>${draft&&draft.cardId?'<p class="small muted">This replaces the pull you started and haven\'t saved.</p>':''}</div>`:''})()}
-<p class="small" id="chatmsg"></p>`;
+<p class="small" id="chatmsg"></p></div></div>`;
 };
 function talkFinal(){for(let i=talk.chat.length-1;i>=0;i--){const m=talk.chat[i];if(m.role==='assistant'){const f=finalOf(m.content);if(f)return f}}return ''}
 /* ---------- lessons ---------- */
@@ -1025,6 +1055,8 @@ V.prefs=()=>{const p=prefs();return `<h2>Settings</h2>
 <h3>Where your journal is saved</h3><p>${where==='account'?'In your Claude account. Only you can see it, and it shows up on any device where you open this app signed in.':(window.SW_NATIVE?'On this phone.':'In this browser only, because the app couldn\'t reach your Claude account from here.')}</p>
 ${readings.length?`<div class="btns"><button class="btn" data-copy>Copy my journal</button></div><p class="small" id="cmsg"></p>`:''}
 ${window.SW_NATIVE&&!SW_NATIVE.web?remBlock():''}
+${window.SW_SPEAK?voiceBlock():''}
+${window.SW_LISTEN&&window.SW_SPEAK?talkBlock():''}
 <h3>Move your journal</h3>
 <p>A backup holds everything: your readings and spreads, lessons, your talk with Smithw4ite and your own spread layouts. Bring it into Smithw4ite on another device, like your phone, to carry on there. Nothing already there is lost.</p>
 <div class="btns"><button class="btn" data-exp>Save a backup file</button><button class="btn" data-expcopy>Copy the backup</button></div>
@@ -1036,6 +1068,58 @@ function remBlock(){const r=LS.get('sw.remind',{on:false,time:'09:00'});return `
 <div class="moods"><label><input type="checkbox" data-remon${r.on?' checked':''}> Remind me to pull a card each day</label></div>
 <p><label for="remtime">At</label> <input type="time" id="remtime" value="${esc(r.time)}"></p>
 <p class="small" id="remmsg" role="status">${r.on?'On, every day at '+niceTime(r.time)+'.':''}</p>`}
+/* Read aloud */
+const VOICES=[['','Smithw4ite\'s usual voice'],['marin','Marin'],['cedar','Cedar'],['alloy','Alloy'],['ash','Ash'],['ballad','Ballad'],['coral','Coral'],['echo','Echo'],['fable','Fable'],['nova','Nova'],['onyx','Onyx'],['sage','Sage'],['shimmer','Shimmer'],['verse','Verse']];
+function voiceBlock(){const v=LS.get('sw.voice','');return `<h3>Read-aloud voice</h3>
+<p>The voice that reads an answer when you tap Play.</p>
+<p><label for="voicesel">Voice</label> <select id="voicesel">${VOICES.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('')}</select></p>
+<div class="btns"><button class="btn say" data-sayvoice>Hear this voice</button></div>
+<p class="small" id="voicemsg" role="status"></p>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='voicesel')return;LS.set('sw.voice',t.value);const m=$('#voicemsg');if(m)m.textContent='Saved. Answers will be read in this voice.'});
+const SAY={audio:null,btn:null,cache:new Map(),ctl:null,
+    label:'▶ Play',
+  stop(){const a=SAY.audio;if(a){try{a.pause()}catch(e){}a.removeAttribute('src')}if(SAY.ctl)try{SAY.ctl.abort()}catch(e){}SAY.ctl=null;if(SAY.btn){SAY.btn.textContent=SAY.btn.dataset.lab||SAY.label;SAY.btn.classList.remove('on')}SAY.btn=null},
+  err(c){return c==='daily_limit'?'Today\'s read-aloud limit is used up':c==='offline'?'No connection. Try again':c==='need_code'||c==='bad_code'?'Needs the friend code':c==='too_long'?'Too long to read aloud':c==='speech_off'?'Read aloud isn\'t on the server yet':'Couldn\'t play. Try again'},
+  async play(btn,text,voice){
+    if(SAY.btn===btn){SAY.stop();return}
+    SAY.stop();
+    const a=SAY.audio||(SAY.audio=new Audio());
+    // unlock audio inside the tap
+    try{a.src=SAY.SILENT;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
+    SAY.btn=btn;btn.dataset.lab=btn.dataset.lab||btn.textContent;btn.textContent='Loading…';btn.classList.add('on');
+    const key=(voice||'')+'|'+text;let url=SAY.cache.get(key);
+    if(!url){
+      const ctl=SAY.ctl=new AbortController();
+      try{const blob=await SW_SPEAK(text,{voice,signal:ctl.signal});url=URL.createObjectURL(blob);
+        SAY.cache.set(key,url);if(SAY.cache.size>12){const [k,u]=SAY.cache.entries().next().value;SAY.cache.delete(k);URL.revokeObjectURL(u)}}
+      catch(e){if(SAY.btn!==btn)return;const lab=btn.dataset.lab;SAY.btn=null;SAY.ctl=null;btn.classList.remove('on');btn.textContent=SAY.err(e&&e.code);setTimeout(()=>{if(SAY.btn!==btn)btn.textContent=lab},4000);return}
+      if(SAY.btn!==btn)return;SAY.ctl=null;
+    }
+    a.onended=()=>{if(SAY.btn===btn)SAY.stop()};
+    a.onerror=()=>{if(SAY.btn===btn&&a.getAttribute('src')===url){SAY.stop();btn.textContent=SAY.err('play')}};
+    a.src=url;btn.textContent='■ Stop';
+    try{await a.play()}catch(e){if(SAY.btn===btn){SAY.stop();btn.textContent=SAY.err('play')}}
+  }};
+SAY.SILENT='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+if(window.SW_SPEAK){
+  const sayText=m=>{const sp=m.querySelector(':scope>span');if(!sp)return '';const c=sp.cloneNode(true);c.querySelectorAll('.chatpic').forEach(x=>x.remove());return c.textContent.replace(/\[card:[^\]\n]*\]?/gi,'').replace(/\n{3,}/g,'\n\n').trim()};
+  const timers=new WeakMap();
+  const ready=m=>{const b=m.querySelector(':scope>.say');if(!b)return;const t=sayText(m);b.disabled=!t||t==='Thinking…'};
+  const settle=m=>{const b=m.querySelector(':scope>.say');if(!b)return;b.disabled=true;clearTimeout(timers.get(m));timers.set(m,setTimeout(()=>ready(m),1200))};
+  const arm=m=>{if(m.querySelector(':scope>.say')||!m.querySelector(':scope>span'))return;const b=document.createElement('button');b.type='button';b.className='say';b.textContent=SAY.label;m.append(b);settle(m)};
+  const scan=n=>{if(n.nodeType!==1)return;if(n.matches('.msg.ai'))arm(n);else for(const m of n.querySelectorAll('.msg.ai'))arm(m)};
+  new MutationObserver(ms=>{for(const x of ms){
+    const t=x.target&&x.target.nodeType===3?x.target.parentNode:x.target;
+    if(x.type==='childList')for(const n of x.addedNodes)scan(n);
+    const m=t&&t.closest&&t.closest('.msg.ai');
+    if(m&&!(t.classList&&t.classList.contains('say'))&&(x.type==='characterData'||[...x.addedNodes].some(n=>!(n.classList&&n.classList.contains('say')))))settle(m);
+  }}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  addEventListener('DOMContentLoaded',()=>scan(document.body));if(document.body)scan(document.body);
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.say');if(!b||b.disabled)return;
+    if('sayvoice' in b.dataset){const sel=$('#voicesel'),v=sel?sel.value:'';SAY.play(b,'Hello. Which card is waiting for you today? Take a breath and tell me what you notice first.',v);return}
+    const m=b.closest('.msg.ai');if(!m)return;SAY.play(b,sayText(m),LS.get('sw.voice',''))});
+  addEventListener('hashchange',()=>SAY.stop());
+}
 function niceTime(t){const [h,m]=String(t||'09:00').split(':').map(Number);try{return new Date(2000,0,1,h||0,m||0).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return t}}
 document.addEventListener('change',async e=>{const t=e.target;if(!t||!(t.id==='remtime'||(t.dataset&&'remon' in t.dataset)))return;
   const cb=$('[data-remon]'),ti=$('#remtime'),on=!!(cb&&cb.checked),time=(ti&&ti.value)||'09:00',m=$('#remmsg');
@@ -1149,18 +1233,45 @@ When you talk about these pulls, help them spot patterns for themselves. Point o
 Format
 - This is a chat on a phone. Plain text, no markdown, no headings. Keep replies under 120 words; go up to 250 only when they ask for depth, such as history or a full study of a card. Ask at most one question per reply.`;
 }
+/* ---------- pictures in the chats ---------- */
+const PICRULES=`
+
+Showing card pictures
+- The app can show the person any card of the 1909 deck inside your reply. To show one, write "card:" and its full name in square brackets on a line of its own, like [card: The Tower] or [card: Three of Cups]. Add ", reversed" inside the brackets to show it upside down. The app turns the tag into the card's picture, which they can tap to see full size.
+- Show a card when you bring up one that isn't already in front of them and seeing it would help, or when they ask to see one. At most 3 in a reply. Don't show the card they're working with right now; it's already on screen. While a card's name is still hidden from them in a lesson, don't show any card. Use the tag only for cards of the deck.
+- A [card: ...] line in your own earlier replies is a picture you already showed them. Don't show it again, and don't describe its picture in later replies unless they ask about it.`;
+const PICTAG=/\[card:\s*([^\]\n]{2,60})\]/gi;
+function picBtn(raw){const rev=/,\s*reversed\s*$/i.test(raw),nm=raw.replace(/,\s*reversed\s*$/i,''),id=mentioned(nm)[0];if(!id)return null;const c=BY[id];
+  return `<button type="button" class="chatpic${rev?' flip':''}" data-lb="${id}" data-lbflip="${rev?1:''}" aria-label="Open ${esc(c.name)} full size"><img src="img/s/${id}.jpg" alt="" loading="lazy"><span>${esc(c.name)}${rev?' (reversed)':''}</span></button>`}
+function fillHtml(t){t=String(t).replace(/\[card:[^\]\n]*$/i,'');let o='',last=0;
+  for(const m of t.matchAll(PICTAG)){const b=picBtn(m[1]);let before=t.slice(last,m.index);if(b)before=before.replace(/\n$/,'');o+=esc(before)+(b||esc(m[0]));last=m.index+m[0].length;if(b&&t[last]==='\n')last++}
+  return o+esc(t.slice(last))}
+function msgFill(el,t){if(el)el.innerHTML=fillHtml(t)}
+const pHtml=ks=>`<span class="pics">${ks.map(k=>`<button type="button" class="chatpic photo" data-photo="${esc(k)}" aria-label="Open your photo full size"><img data-ph="${esc(k)}" alt="Your photo"></button>`).join('')}</span>`;
+const meText=m=>m.content==='(photo)'?'':m.content;
+const PHMEM=new Map(),PHURL=new Map();
+const PDB=new Promise(res=>{try{const r=indexedDB.open('sw-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}});
+async function phPut(k,b){PHMEM.set(k,b);const db=await PDB;if(!db)return;await new Promise(res=>{try{const t=db.transaction('p','readwrite');t.objectStore('p').put(b,k);t.oncomplete=res;t.onerror=res;t.onabort=res}catch(e){res()}})}
+async function phGet(k){if(PHMEM.has(k))return PHMEM.get(k);const db=await PDB;if(!db)return null;return new Promise(res=>{try{const r=db.transaction('p').objectStore('p').get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}catch(e){res(null)}})}
+function phUrl(k){if(!PHURL.has(k))PHURL.set(k,phGet(k).then(b=>b?URL.createObjectURL(b):''));return PHURL.get(k)}
+async function shrinkPhoto(f){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const sc=Math.min(1,1568/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
+  return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.85))}finally{URL.revokeObjectURL(u)}}
+let pendPics=[];
+function takePics(){const p=pendPics.slice();pendPics=[];document.querySelectorAll('.pendpics').forEach(x=>x.remove());return p.length?p:null}
+function lastPicTurn(turns){for(let i=turns.length-1;i>0;i--){const x=turns[i];if(x.role!=='user')continue;return x.pics&&x.pics.length?i:-1}return -1}
 let ctl=null,busy=false;
 function bubble(role,text){
   const el=document.createElement('div');el.className='msg '+(role==='user'?'me':'ai');
-  if(role!=='user'){const b=document.createElement('b');b.textContent='Smithw4ite';el.append(b);const s=document.createElement('span');s.textContent=text;el.append(s)}
-  else el.textContent=text;
+  if(role!=='user'){const b=document.createElement('b');b.textContent='Smithw4ite';el.append(b);const s=document.createElement('span');msgFill(s,text);el.append(s)}
+  else el.textContent=text==='(photo)'?'':text;
   $('#chat').append(el);return el;
 }
 function setBusy(on){busy=on;const s=$('[data-send]'),st=$('[data-stop]');if(s)s.disabled=on;if(st)st.hidden=!on}
 function stepFrom(text){if(current()!=='pull'||shaping())return;const m=[...String(text).matchAll(MARK)].pop();if(m){const n=Math.min(6,Math.max(1,Number(m[1])));draft.aiStep=n;const el=$('#stp');if(el)el.textContent=`Step ${n} of 6: ${STEPS[n-1].t}`}}
 const shaping=()=>current()==='pull'&&draft&&draft.step===0&&draft.shaping;
 const chatState=()=>current().startsWith('lesson-')?curLesson():current()==='talk'?talk:shaping()?shapeOf(draft):draft;
-function renderChat(){const box=$('#chat'),S=chatState();if(!box||!S)return;box.textContent='';for(const m of S.chat)bubble(m.role,m.role==='user'?m.content:clean(m.content))}
+function renderChat(){const box=$('#chat'),S=chatState();if(!box||!S)return;box.textContent='';for(const m of S.chat){const el=bubble(m.role,m.role==='user'?m.content:clean(m.content));if(m.pics&&m.pics.length)el.insertAdjacentHTML('afterbegin',pHtml(m.pics))}}
 const ERR={not_granted:'off',sampling_disabled:'off',not_declared:'off',capability_disabled:'off',capability_removed:'off',rate_limited:'You\'ve reached a usage limit for now. Try again a bit later, or switch to the written questions.',session_expired:'Please sign in to Claude again, then send your message again.',refused:'Claude didn\'t answer that one. Try saying it another way.',empty_completion:'No answer came back. Try sending it again in other words.',daily_limit:'You\'ve had today\'s conversations. They come back tomorrow, and the written questions still work now.',offline:'Smithw4ite couldn\'t reach the internet. Check your connection and send it again.',server_busy:'Smithw4ite is very busy today. Try again tomorrow, or use the written questions.'};
 async function ask(){
   if(busy||!ai)return;
@@ -1174,13 +1285,13 @@ async function ask(){
   const out=bubble('ai','Thinking…'),span=out.querySelector('span');
   ctl=new AbortController();setBusy(true);$('#chatmsg').textContent='';
   try{
-    const see=await seeCards(les?lessonSee(les):talking?talkSee():sh?[]:(d&&d.cardId?[{id:d.cardId,rev:!!d.reversed}]:[]),{hideName:!!les&&turns[0].content.includes("don't name the card in this part")});
-    const {text}=await aiSee(turns,{modelTier:'quick',cache:false,signal:ctl.signal,onText:({text})=>{span.textContent=clean(text)||'Thinking…';stepFrom(text);if(les)partFrom(text)}},see);
-    d.chat.push({role:'assistant',content:text});keep();span.textContent=clean(text);stepFrom(text);
+    const see=await seeCards(les?lessonSee(les):talking?talkSee():sh?[]:(d&&d.cardId?[{id:d.cardId,rev:!!d.reversed}]:[]),{d,hideName:!!les&&turns[0].content.includes("don't name the card in this part")});
+    const {text}=await aiSee(turns,{modelTier:'quick',cache:false,signal:ctl.signal,onText:({text})=>{msgFill(span,clean(text)||'Thinking…');stepFrom(text);if(les)partFrom(text)}},see);
+    d.chat.push({role:'assistant',content:text});keep();msgFill(span,clean(text));stepFrom(text);
     if(les){partFrom(text);const mn=meaningOf(text);if(mn){les.note=mn;const n=$('#lnote');if(n&&document.activeElement!==n)n.value=mn}keep()}
     {const f=finalOf(text);if(f&&sh){draft.question=f;keepDraft();const q=$('#dq');if(q)q.value=f}if(f&&talking)paint()}
   }catch(e){
-    if(e&&e.text){d.chat.push({role:'assistant',content:e.text});keep();span.textContent=clean(e.text)}else out.remove();
+    if(e&&e.text){d.chat.push({role:'assistant',content:e.text});keep();msgFill(span,clean(e.text))}else out.remove();
     const code=e&&e.code,m=ERR[code];
     if(m==='off'){aiState='off';if(les){les.mode='written';saveLesson(les,false)}else if(sh){shapeOf(draft).mode='written';keepDraft()}else if(!talking){d.mode='steps';keepDraft()}paint();return}
     if(code!=='cancelled')$('#chatmsg').textContent=m||'The answer broke off. Send your message again to retry.';
@@ -1198,7 +1309,7 @@ function paint(auto){
   el.innerHTML=(V[h]===V.home||(!V[h]&&!/^(card|study|book|lesson)-/.test(h))?'':'<p class="backbar"><button class="btn" data-back>&laquo; Back</button></p>')+(h.startsWith('card-')?cardView(h.slice(5)):h.startsWith('study-')?studyView(h.slice(6)):h.startsWith('book-')?bookView(h.slice(5)):h.startsWith('lesson-')?lessonView(h.slice(7)):(V[h]||V.home)());
   const big=$('#big');if(big){const ok=()=>{const z=$('#zmsg');if(z)z.textContent=`Full-size scan, ${big.naturalWidth} × ${big.naturalHeight} pixels.${zoom==='fit'?' Choose Full size or 2× to zoom in, then scroll around the picture.':''}`},bad=()=>{const z=$('#zmsg');if(z)z.textContent='The full-size scan didn\'t load. Check your connection and try again.'};if(big.complete&&big.naturalWidth)ok();else{big.addEventListener('load',ok);big.addEventListener('error',bad)}}
   if($('#chat'))renderChat();
-  const L=document.getElementById('lb');if(L&&!L.hidden&&L.classList.contains('withchat')){const nb=$('#view #tbody');if(nb){const sd=L.querySelector('.lbside');sd.replaceChildren(nb);sd.scrollTop=sd.scrollHeight}else closeLB()}
+  const L=document.getElementById('lb');if(L&&!L.hidden&&L.classList.contains('withchat')){const nb=$('#view #tbody');if(nb){const sd=L.querySelector('.lbside'),st=sd.scrollTop,end=sd.scrollHeight-st-sd.clientHeight<120;sd.replaceChildren(nb);sd.scrollTop=end?sd.scrollHeight:st}else closeLB()}
   nav.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(h.startsWith('card-')?'cards':h.startsWith('study-')?'gallery':h.startsWith('book-')?'library':h.startsWith('lesson-')?'lessons':h==='patterns'?'history':h)));
   $('#savewhere').textContent=where==='account'?'Your journal is saved privately to your Claude account.':(window.SW_NATIVE?'Your journal is saved on this phone.':'Your journal is saved in this browser.');
 }
@@ -1211,23 +1322,36 @@ document.addEventListener('keydown',e=>{const h=current();if(!h.startsWith('stud
 const lb=document.createElement('div');lb.className='lb';lb.id='lb';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Card, full size');
 lb.innerHTML='<div class="lbtop"><button data-lbzoom>Zoom in</button><button data-lbchat>Hide chat</button><button data-lbclose>Close &#x2715;</button></div><div class="lbimg"><img alt=""></div><div class="lbcap"></div><div class="lbside" aria-label="Your conversation"></div>';
 document.body.appendChild(lb);let lbFrom=null;
-function openLB(id,fl){const c=BY[id];if(!c)return;lbFrom=document.activeElement;lb.classList.remove('pg');const im=lb.querySelector('img');im.src='img/f/'+id+'.jpg';im.alt=c.name+(fl?', upside down as you drew it':'')+', painted by Pamela Colman Smith for the 1909 deck';
-  lb.classList.toggle('flip',fl);lb.classList.remove('zoomed','chatoff');lb.querySelector('[data-lbchat]').textContent='Hide chat';const tb=$('#view #tbody'),sd=lb.querySelector('.lbside');if(tb){sd.replaceChildren(tb);lb.classList.add('withchat')}else lb.classList.remove('withchat');lb.querySelector('[data-lbzoom]').textContent='Zoom in';lb.hidden=false;document.body.classList.add('lbopen');lb.querySelector('[data-lbclose]').focus();if(tb)sd.scrollTop=sd.scrollHeight}
+function openLB(id,fl,src,alt){const c=BY[id];if(!c&&!src)return;lbFrom=document.activeElement;lb.classList.remove('pg');const im=lb.querySelector('img');im.src=src||'img/f/'+id+'.jpg';im.alt=src?(alt||'Your photo'):c.name+(fl?', upside down as you drew it':'')+', painted by Pamela Colman Smith for the 1909 deck';
+  lb.classList.toggle('flip',fl);lb.classList.remove('zoomed','chatoff');lb.querySelector('[data-lbchat]').textContent='Hide chat';const sd=lb.querySelector('.lbside'),tb=$('#view #tbody')||(!lb.hidden&&lb.classList.contains('withchat')?sd.firstElementChild:null);if(tb){if(sd.firstElementChild!==tb)sd.replaceChildren(tb);lb.classList.add('withchat')}else lb.classList.remove('withchat');lb.querySelector('[data-lbzoom]').textContent='Zoom in';lb.hidden=false;document.body.classList.add('lbopen');lb.querySelector('[data-lbclose]').focus();if(tb)sd.scrollTop=sd.scrollHeight}
 function openPG(k){const a=PGBY[k];if(!a)return;lbFrom=document.activeElement;const im=lb.querySelector('img');im.src='img/p/'+k+'.jpg';im.alt=a.t+', by Pamela Colman Smith, '+a.y;
   lb.classList.remove('flip','zoomed','chatoff','withchat','hidename');lb.classList.add('pg');lb.querySelector('.lbside').replaceChildren();lb.querySelector('.lbcap').innerHTML='<b>'+a.t+'</b>, '+a.y+'. '+a.d+'<br><span class="small">Image: '+a.src+'. Public domain.</span>';lb.querySelector('[data-lbzoom]').textContent='Zoom in';lb.hidden=false;document.body.classList.add('lbopen');lb.querySelector('[data-lbclose]').focus()}
 function closeLB(){if(lb.hidden)return;lb.hidden=true;if(lb.classList.contains('withchat')){const sd=lb.querySelector('.lbside'),tb=sd.firstElementChild,tc=$('#view .talkcard');if(tb&&tc&&!$('#view #tbody'))tc.append(tb);sd.replaceChildren();lb.classList.remove('withchat')}document.body.classList.remove('lbopen');if(lbFrom&&lbFrom.focus)lbFrom.focus({preventScroll:true})}
 lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('lbimg')||(e.target.matches('.lbimg img')&&!lb.classList.contains('zoomed')))closeLB()});
-{const sd=lb.querySelector('.lbside');let pin=true;sd.addEventListener('scroll',()=>{pin=sd.scrollHeight-sd.scrollTop-sd.clientHeight<120});new MutationObserver(()=>{if(pin)sd.scrollTop=sd.scrollHeight}).observe(sd,{childList:true,subtree:true,characterData:true})}
+{const sd=lb.querySelector('.lbside');let pin=true;sd.addEventListener('scroll',()=>{pin=sd.scrollHeight-sd.scrollTop-sd.clientHeight<120});new MutationObserver(ms=>{if(pin&&ms.some(x=>x.type==='childList'&&[...x.addedNodes].some(n=>n.nodeType===1&&n.classList.contains('msg'))))sd.scrollTop=sd.scrollHeight}).observe(sd,{childList:true,subtree:true})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB()});
 /* ---------- chats follow new messages; Enter sends ---------- */
 {let follow=true,auto=0,lastY=window.scrollY||0;
- const boxes=()=>document.querySelectorAll('#view .chatwrap>.chat'),pinned=new WeakMap();
+ const boxes=()=>document.querySelectorAll('#view .chatwrap>.chat'),pinned=new WeakMap(),seen=new WeakSet(),pos=new Map();
+ let grew=new Map();const chase=new WeakMap(),setTo=new WeakMap();
+ const key=b=>location.hash+'|'+b.id,atEnd=b=>b.scrollHeight-b.scrollTop-b.clientHeight<40;
+ const keep=b=>{if(b.isConnected&&b.clientHeight)pos.set(key(b),{top:b.scrollTop,end:atEnd(b)})};
  const navUpd=b=>{const w=b.parentNode,n=w&&w.querySelector('.chatnav');if(!n)return;const t=n.querySelector('[data-cbtop]'),d=n.querySelector('[data-cbbot]');t.disabled=b.scrollTop<8;d.disabled=b.scrollHeight-b.scrollTop-b.clientHeight<8};
- const followChat=()=>{if(document.body.classList.contains('lbopen'))return;for(const b of boxes()){if(pinned.get(b)!==false||follow){b.scrollTop=b.scrollHeight;pinned.set(b,true)}navUpd(b)}follow=false};
- document.addEventListener('scroll',e=>{const b=e.target;if(!b||!b.matches||!b.matches('.chatwrap>.chat'))return;if(Date.now()-auto>300)pinned.set(b,b.scrollHeight-b.scrollTop-b.clientHeight<40);navUpd(b)},{capture:true,passive:true});
- document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-cbtop],[data-cbbot]');if(!t)return;const b=t.closest('.chatwrap').querySelector('.chat');auto=0;b.scrollTo({top:'cbtop' in t.dataset?0:b.scrollHeight,behavior:'smooth'})});
+ const toEnd=b=>{auto=Date.now();b.scrollTop=b.scrollHeight;setTo.set(b,b.scrollTop);pinned.set(b,true)};
+ const chaseTo=b=>{const m=chase.get(b);if(!m||!m.isConnected){chase.delete(b);return}const br=b.getBoundingClientRect(),want=b.scrollTop+m.getBoundingClientRect().top-(br.top+b.clientTop)-6,max=b.scrollHeight-b.clientHeight;auto=Date.now();b.scrollTop=Math.max(0,Math.min(want,max));setTo.set(b,b.scrollTop);pinned.set(b,false);if(want<=max+1)chase.delete(b)};
+ const followChat=()=>{if(document.body.classList.contains('lbopen'))return;const g=grew;grew=new Map();
+  for(const b of boxes()){
+   if(!seen.has(b)){seen.add(b);const p=pos.get(key(b));if(follow||!p||p.end)toEnd(b);else{auto=Date.now();b.scrollTop=p.top;pinned.set(b,false)}}
+   else if(g.has(b)&&(follow||pinned.get(b)!==false||chase.has(b))){const m=g.get(b);if(m.classList.contains('ai'))chase.set(b,m);else{chase.delete(b);toEnd(b)}}
+   if(chase.has(b))chaseTo(b);
+   keep(b);navUpd(b)}
+  follow=false};
+ document.addEventListener('scroll',e=>{const b=e.target;if(!b||!b.matches||!b.matches('.chatwrap>.chat'))return;const mine=Math.abs(b.scrollTop-(setTo.has(b)?setTo.get(b):-99))<3;if(!mine){chase.delete(b);if(Date.now()-auto>300)pinned.set(b,atEnd(b))}keep(b);navUpd(b)},{capture:true,passive:true});
+ for(const ev of ['wheel','touchstart'])document.addEventListener(ev,e=>{const b=e.target&&e.target.closest&&e.target.closest('.chatwrap>.chat');if(b)chase.delete(b)},{capture:true,passive:true});
+ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-cbtop],[data-cbbot]');if(!t)return;const b=t.closest('.chatwrap').querySelector('.chat');auto=0;chase.delete(b);b.scrollTo({top:'cbtop' in t.dataset?0:b.scrollHeight,behavior:'smooth'})});
  window.addEventListener('resize',()=>{for(const b of boxes())navUpd(b)});
- new MutationObserver(ms=>{if(ms.some(x=>{const t=x.target&&x.target.nodeType===3?x.target.parentNode:x.target;return t&&t.closest&&t.closest('.chat')}))requestAnimationFrame(followChat)}).observe($('#view'),{childList:true,subtree:true,characterData:true});
+ const msgAdded=x=>x.type==='childList'&&[...x.addedNodes].some(n=>n.nodeType===1&&n.classList.contains('msg'));
+ new MutationObserver(ms=>{let hit=false;for(const x of ms){const t=x.target&&x.target.nodeType===3?x.target.parentNode:x.target;const c=t&&t.closest&&t.closest('.chat');if(!c)continue;hit=true;if(msgAdded(x)){const m=[...x.addedNodes].filter(n=>n.nodeType===1&&n.classList.contains('msg')).pop();grew.set(c,m)}}if(hit)requestAnimationFrame(followChat)}).observe($('#view'),{childList:true,subtree:true,characterData:true});
  window.addEventListener('hashchange',()=>{follow=true;auto=Date.now()});
  requestAnimationFrame(followChat);
  document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-send],[data-spsend],[data-start],[data-lstart],[data-ask],[data-spchat]');if(t){follow=true;auto=Date.now()}},true);
@@ -1257,9 +1381,9 @@ document.addEventListener('click',e=>{
   if('pullq' in ds){const f=talkFinal();if(!f)return;draft=newDraft('deck');draft.question=f;keepDraft();location.hash='pull';return}
   if('start' in ds){t.parentElement.remove();$('#chatin').hidden=false;$('[data-send]').hidden=false;ask();return}
   if('stop' in ds){if(ctl)ctl.abort();return}
-  if('send' in ds||ds.ask){const box=$('#cm'),v=(ds.ask||box.value).trim(),talking=current()==='talk',S=chatState();if(!S)return;
+  if('send' in ds||ds.ask){const box=$('#cm'),v=(ds.ask||box.value).trim()||(!ds.ask&&pendPics.length?'(photo)':''),talking=current()==='talk',S=chatState();if(!S)return;
     if(ds.ask){t.parentElement.remove()}
-    if(v){S.chat.push({role:'user',content:v});{const LL=curLesson();LL?saveLesson(LL):talking?saveTalk():keepDraft()}bubble('user',v);if(box)box.value='';ask()}
+    if(v){const pm=ds.ask?null:takePics();S.chat.push(pm?{role:'user',content:v,pics:pm}:{role:'user',content:v});{const LL=curLesson();LL?saveLesson(LL):talking?saveTalk():keepDraft()}{const ub=bubble('user',v);if(pm)ub.insertAdjacentHTML('afterbegin',pHtml(pm))}if(box)box.value='';ask()}
     else if(S.chat.length&&S.chat[S.chat.length-1].role==='user')ask();
     return}
   if('newtalk' in ds){if(ctl)ctl.abort();talk={chat:[],at:''};saveTalk();paint();return}
@@ -1527,8 +1651,8 @@ ${s.sigOpen?cardPicker('spsig',null,s.sig):''}`;
 }
 function chatBlock(focusLabel){
   const s=spd;if(aiState==='off')return '';
-  const msgs=s.chat.map((m,i)=>m.role==='user'?`<div class="msg me">${esc(m.content)}</div>`:`<div class="msg ai"><b>Smithw4ite</b><span>${esc(clean(m.content))}</span></div>`).join('');
-  return `<div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="spchat" aria-live="polite">${msgs}</div></div>${s.chatOn?`<div class="chat-in"><label for="spm" class="small"><b>Your reply</b> <span class="muted">(Enter sends)</span></label><textarea id="spm" style="min-height:70px"></textarea></div><p class="small" id="spcmsg"></p><div class="btns"><button class="btn pri" data-spsend${spBusy?' disabled':''}>Send</button><button class="btn" data-spstop${spBusy?'':' hidden'}>Stop</button><button class="btn" data-spchat="${esc(focusLabel)}">Ask about this card</button></div>`:`<div class="btns"><button class="btn" data-spchat="${esc(focusLabel)}">Talk it over with Smithw4ite</button></div>`}`;
+  const msgs=s.chat.map((m,i)=>m.role==='user'?`<div class="msg me">${m.pics&&m.pics.length?pHtml(m.pics):''}${esc(meText(m))}</div>`:`<div class="msg ai"><b>Smithw4ite</b><span>${fillHtml(clean(m.content))}</span></div>`).join('');
+  return `<div class="talkcard"><div id="tbody"><div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="spchat" aria-live="polite">${msgs}</div></div>${s.chatOn?`<div class="chat-in"><label for="spm" class="small"><b>Your reply</b> <span class="muted">(Enter sends)</span></label><textarea id="spm" style="min-height:70px"></textarea></div><p class="small" id="spcmsg"></p><div class="btns"><button class="btn pri" data-spsend${spBusy?' disabled':''}>Send</button><button class="btn" data-spstop${spBusy?'':' hidden'}>Stop</button><button class="btn" data-spchat="${esc(focusLabel)}">Ask about this card</button></div>`:`<div class="btns"><button class="btn" data-spchat="${esc(focusLabel)}">Talk it over with Smithw4ite</button></div>`}</div></div>`;
 }
 function guide(id,open){
   const q=Q(id),c=BY[id];if(!c)return '';
@@ -1793,7 +1917,7 @@ ${qs?`\n${qs}\nUse these in your own varied words, not as a list.\n`:''}${lib?`\
 Format
 - This is a chat on a phone. Plain text, no markdown, no headings. Keep replies under 120 words. Ask at most one question per reply.`;
 }
-function spBubble(role,text){const box=$('#spchat');if(!box||!box.append)return null;const el=document.createElement('div');el.className='msg '+(role==='user'?'me':'ai');if(role!=='user'){const b=document.createElement('b');b.textContent='Smithw4ite';el.append(b);const sp=document.createElement('span');sp.textContent=text;el.append(sp)}else el.textContent=text;box.append(el);return el}
+function spBubble(role,text){const box=$('#spchat');if(!box||!box.append)return null;const el=document.createElement('div');el.className='msg '+(role==='user'?'me':'ai');if(role!=='user'){const b=document.createElement('b');b.textContent='Smithw4ite';el.append(b);const sp=document.createElement('span');msgFill(sp,text);el.append(sp)}else el.textContent=text==='(photo)'?'':text;box.append(el);return el}
 function spSetBusy(on){spBusy=on;const sb=$('[data-spsend]'),st=$('[data-spstop]');if(sb&&'disabled' in sb)sb.disabled=on;if(st)st.hidden=!on}
 async function spAsk(focus){
   const s=spd;if(spBusy||!ai||!s)return;
@@ -1802,11 +1926,11 @@ async function spAsk(focus){
   const out=spBubble('ai','Thinking…'),span=out&&out.querySelector('span');
   spCtl=new AbortController();spSetBusy(true);const msg=$('#spcmsg');if(msg)msg.textContent='';
   try{
-    const see=await seeCards(spSee(s));
-    const {text}=await aiSee(turns,{modelTier:'quick',cache:false,signal:spCtl.signal,onText:({text})=>{if(span)span.textContent=clean(text)||'Thinking…'}},see);
-    if(spd===s){s.chat.push({role:'assistant',content:text});spKeep()}if(span)span.textContent=clean(text);
+    const see=await seeCards(spSee(s),{d:s});
+    const {text}=await aiSee(turns,{modelTier:'quick',cache:false,signal:spCtl.signal,onText:({text})=>{if(span)msgFill(span,clean(text)||'Thinking…')}},see);
+    if(spd===s){s.chat.push({role:'assistant',content:text});spKeep()}if(span)msgFill(span,clean(text));
   }catch(e){
-    if(e&&e.text&&spd===s){s.chat.push({role:'assistant',content:e.text});spKeep();if(span)span.textContent=clean(e.text)}else if(out&&out.remove)out.remove();
+    if(e&&e.text&&spd===s){s.chat.push({role:'assistant',content:e.text});spKeep();if(span)msgFill(span,clean(e.text))}else if(out&&out.remove)out.remove();
     const code=e&&e.code,m=ERR[code];
     if(m==='off'){aiState='off';paint();return}
     const mm=$('#spcmsg');if(code!=='cancelled'&&mm)mm.textContent=m&&m!=='off'?m:'The answer broke off. Send your message again to retry.';
@@ -1865,7 +1989,7 @@ document.addEventListener('click',e=>{
     const lead=`Let's talk about ${f}.`;if(!(last&&last.role==='user'&&last.content===lead))s.chat.push({role:'user',content:lead});spKeep();paint();
     setTimeout(()=>{const ta=$('#spm');if(ta&&ta.focus)ta.focus({preventScroll:true});spAsk(f)},30);return}
   if('spall' in ds){if(spBusy)return;s.chatOn=true;s.chat.push({role:'user',content:'Give me your reading of all the cards together.'});spKeep();paint();spAsk('the whole spread together');return}
-  if('spsend' in ds){const box=$('#spm'),v=(box&&box.value||'').trim();if(v){s.chat.push({role:'user',content:v});spKeep();spBubble('user',v);box.value='';spAsk(spFocus())}else if(s.chat.length&&s.chat[s.chat.length-1].role==='user')spAsk(spFocus());return}
+  if('spsend' in ds){const box=$('#spm'),v=(box&&box.value||'').trim()||(pendPics.length?'(photo)':'');if(v){const pm=takePics();s.chat.push(pm?{role:'user',content:v,pics:pm}:{role:'user',content:v});spKeep();{const ub=spBubble('user',v);if(ub&&pm)ub.insertAdjacentHTML('afterbegin',pHtml(pm))}box.value='';spAsk(spFocus())}else if(s.chat.length&&s.chat[s.chat.length-1].role==='user')spAsk(spFocus());return}
   if('spstop' in ds){if(spCtl)spCtl.abort();return}
   if(!g)return;
   if('gmdo' in ds){const w=ds.gmdo;
@@ -1911,9 +2035,88 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&('gmcou
 const bannerIds=['m19','c3','m17','w1','m2','s6','m10','p8','m21','c1','m18','w9'];
 $('#strip').innerHTML=bannerIds.map(id=>art(BY[id],31)).join('');
 if(draft&&draft.date!==today()&&!draft.cardId)draft=null;
+/* ---------- voice chat ---------- */
+function talkBlock(){const on=LS.get('sw.talkplay',true);return `<h3>Talking out loud</h3>
+<p>Tap <b>Speak</b> beside Send in any chat and say your message. Tap it again when you're done, or just stop talking, and it sends.</p>
+<p><label><input type="checkbox" id="talkplay"${on?' checked':''}> Read the answer aloud by itself when I speak</label></p>
+<p class="small muted">Answers to typed messages still wait for you to tap Play.</p>
+<p class="small" id="talkmsg" role="status"></p>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='talkplay')return;LS.set('sw.talkplay',!!t.checked);const m=$('#talkmsg');if(m)m.textContent=t.checked?'On. Answers to what you say will be read aloud.':'Off. Tap Play to hear an answer.'});
+const TALK={ok:false,h:null,btn:null,wait:null,LAB:'\u{1F3A4}︎ Speak',ON:'● Listening. Tap to send',
+  err(c){return c==='mic_denied'?'Microphone not allowed':c==='offline'?'No connection. Try again':c==='nothing'?'Didn\'t catch that':'Couldn\'t listen. Try again'},
+  flash(b,msg){if(!b)return;b.textContent=msg;setTimeout(()=>{if(TALK.btn!==b)b.textContent=TALK.LAB},4000)},
+  reset(){const b=TALK.btn;TALK.btn=null;TALK.h=null;if(b){b.classList.remove('on');b.textContent=TALK.LAB}tidyMic()},
+  cancel(){const h=TALK.h;TALK.reset();if(h)try{h.cancel()}catch(e){}},
+  unwait(){if(TALK.wait){clearInterval(TALK.wait.iv);TALK.wait=null}},
+  // after a spoken message: play the new answer once it has fully arrived
+  awaitAnswer(isSp,seen){TALK.unwait();const t0=Date.now();let idle=0;const w={iv:setInterval(()=>{
+    const stop=$(isSp?'[data-spstop]':'[data-stop]'),busyNow=stop&&!stop.hidden,fresh=[...document.querySelectorAll('.msg.ai')].filter(m=>!seen.has(m)),m=fresh[fresh.length-1];
+    if(Date.now()-t0>240000){TALK.unwait();return}
+    if(busyNow){idle=0;return}
+    if(!m){if((idle+=1)>8)TALK.unwait();return}
+    const b=m.querySelector(':scope>.say');if(!b||b.disabled)return;
+    TALK.unwait();if(typeof SAY!=='undefined'&&SAY.btn)return;b.click()},400)};TALK.wait=w}};
+function tidyMic(){
+  for(const sb of document.querySelectorAll('[data-send],[data-spsend]')){
+    if(!sb.closest('#view')&&!sb.closest('.lbside'))continue;
+    let m=sb.parentNode.querySelector(':scope>[data-mic]');
+    if(!m){m=document.createElement('button');m.type='button';m.className='btn mic';m.dataset.mic='';m.textContent=TALK.LAB;
+      const a=sb.nextElementSibling;(a&&'addpic' in a.dataset?a:sb).after(m)}
+    const mine=TALK.btn===m,off=!TALK.ok||(sb.hidden&&!mine),dis=sb.disabled&&!mine;
+    if(m.hidden!==off)m.hidden=off;if(m.disabled!==dis)m.disabled=dis}
+}
+if(window.SW_LISTEN){
+  let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;tidyMic()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','disabled']});
+  Promise.resolve().then(()=>SW_LISTEN.available()).then(v=>{TALK.ok=!!v;tidyMic()},()=>{});
+  addEventListener('hashchange',()=>{TALK.cancel();TALK.unwait()});
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.say');if(b&&e.isTrusted)TALK.unwait()},true);
+  document.addEventListener('click',async e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-mic]');if(!b||b.disabled)return;
+    if(TALK.btn){if(TALK.btn===b&&TALK.h){b.textContent='Sending…';try{TALK.h.stop()}catch(x){}}return}
+    const sb=b.parentNode.querySelector(':scope>[data-send],:scope>[data-spsend]');if(!sb||sb.disabled||sb.hidden)return;
+    const isSp='spsend' in sb.dataset,ta=document.querySelector(isSp?'#spm':'#cm');if(!ta)return;
+    TALK.unwait();
+    const speakOn=!!window.SW_SPEAK&&typeof SAY!=='undefined'&&LS.get('sw.talkplay',true);
+    if(typeof SAY!=='undefined'){SAY.stop();
+      // unlock audio inside this tap, so the answer can play by itself later
+      if(speakOn)try{const a=SAY.audio||(SAY.audio=new Audio());a.src=SAY.SILENT;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(x){}}
+    const base=ta.value.trim();let heard='';
+    TALK.btn=b;b.classList.add('on');b.textContent='Starting…';
+    const field=()=>document.querySelector(isSp?'#spm':'#cm')||ta;
+    try{
+      const h=await SW_LISTEN.start({
+        onText:t=>{heard=t;const f=field();f.value=(base?base+' ':'')+t;f.scrollTop=f.scrollHeight},
+        onEnd:(t,why)=>{if(TALK.btn!==b)return;heard=(t||heard).trim();TALK.reset();
+          if(!heard){TALK.flash(b,TALK.err('nothing'));return}
+          const f=field();f.value=(base?base+' ':'')+heard;
+          const send=document.querySelector(isSp?'[data-spsend]':'[data-send]');
+          if(!send||send.disabled||send.hidden)return;
+          const seen=new Set(document.querySelectorAll('.msg.ai'));send.click();
+          if(speakOn)TALK.awaitAnswer(isSp,seen)}});
+      if(TALK.btn!==b){try{h.cancel()}catch(x){}return}
+      TALK.h=h;if(b.textContent==='Starting…')b.textContent=TALK.ON;
+    }catch(x){if(TALK.btn===b){TALK.reset();TALK.flash(b,TALK.err(x&&x.code))}}
+  });
+}
 paint();
 connect();
 connectAI();
+{let capAsk=false;const pin=document.createElement('input');pin.type='file';pin.accept='image/*';pin.hidden=true;pin.id='picin';document.body.append(pin);
+ const tidy=()=>{
+  if(!capAsk&&ai&&aiState==='ready'){capAsk=true;imgLim().then(tidy,tidy)}
+  for(const sb of document.querySelectorAll('[data-send],[data-spsend]')){if(!sb.closest('#view')&&!sb.closest('.lbside'))continue;let a=sb.nextElementSibling;if(!a||!('addpic' in a.dataset)){a=document.createElement('button');a.type='button';a.className='btn';a.dataset.addpic='';a.textContent='Add photo';sb.after(a)}const off=sb.hidden||!ai||aiState!=='ready';if(a.hidden!==off)a.hidden=off}
+  for(const ta of document.querySelectorAll('#cm,#spm')){let pp=ta.parentNode.querySelector('.pendpics');if(!pendPics.length){if(pp)pp.remove();continue}
+   const sig=pendPics.join(',');if(pp&&pp.dataset.sig===sig)continue;if(!pp){pp=document.createElement('div');pp.className='pendpics';ta.after(pp)}pp.dataset.sig=sig;
+   pp.innerHTML=pendPics.map(k=>`<img data-ph="${esc(k)}" alt="Photo ready to send">`).join('')+`<span>${pendPics.length===1?'Photo':'Photos'} ready to send</span><button type="button" class="btn" data-unpic>Remove</button>`}
+  for(const im of document.querySelectorAll('img[data-ph]:not([src])')){im.src='data:,';phUrl(im.dataset.ph).then(u=>{if(u)im.src=u;else{const b=im.closest('.chatpic');if(b){b.classList.add('gone');b.textContent='(a photo kept on another device)'}else im.remove()}})}
+ };
+ let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;tidy()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ window.addEventListener('hashchange',()=>{pendPics=[];tidy()});
+ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-addpic],[data-unpic],[data-photo]');if(!t)return;const ds=t.dataset;
+  if('addpic' in ds){if(pendPics.length>=2){alert('You can send up to 2 photos with one message.');return}pin.value='';pin.click();return}
+  if('unpic' in ds){pendPics=[];tidy();return}
+  if(ds.photo&&!t.classList.contains('gone')){phUrl(ds.photo).then(u=>{if(!u)return;openLB(null,false,u,'Your photo');lb.classList.remove('hidename')})}});
+ pin.addEventListener('change',async()=>{const fs=[...(pin.files||[])].slice(0,2-pendPics.length);for(const f of fs){try{const b=await shrinkPhoto(f),k='ph'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await phPut(k,b);pendPics.push(k)}catch(e){alert('That picture couldn\'t be opened. Try a JPEG or PNG photo.')}}tidy();const ta=document.querySelector('#cm,#spm');if(ta)ta.focus({preventScroll:true})});
+}
 }
 </script>
 <div class="scrollbtns" hidden><button type="button" class="btn" id="sbtop" aria-label="Scroll to top">&#9650;&#xFE0E;</button><button type="button" class="btn" id="sbbot" aria-label="Scroll to bottom">&#9660;&#xFE0E;</button></div>
