@@ -105,6 +105,16 @@ textarea{min-height:120px;resize:vertical}
 .msg.me{background:#FFFFC0;align-self:flex-end}
 .msg.err{background:#fff;border-style:dashed}
 .chat-in textarea{min-height:76px}
+.chatwrap{display:flex;gap:6px;align-items:stretch;margin:8px 0}
+.chatwrap:has(.chat:empty){display:none}
+.chatnav{flex:none;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.chatnav .btn{width:36px;height:36px;min-height:36px;padding:0;font-size:14px;line-height:1}
+.chatnav .btn:disabled{opacity:.45}
+.chatwrap>.chat{flex:1 1 auto;min-width:0;margin:0;max-height:52vh;max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:2px inset #808080;background:rgba(255,255,255,.05);padding:8px}
+@media (min-height:900px){.chatwrap>.chat{max-height:58vh;max-height:58dvh}}
+.lb .lbside .chatwrap{display:block;margin:0}
+.lb .lbside .chatnav{display:none}
+.lb .lbside .chatwrap>.chat{max-height:none;overflow:visible;border:0;background:none;padding:0}
 .center{text-align:center}
 img.card{display:block;border:1px solid #000;background:#E6E6E6;height:auto;aspect-ratio:3/5}
 .big{display:block;width:100%;max-width:150px}
@@ -572,7 +582,7 @@ ${c?`<p style="margin-top:8px">Picked: <b>${esc(c.name)}</b>${d.reversed?' (reve
 <p class="small muted">Tap the card to see it full size, with this conversation over it. <a href="#pull" data-mode="steps">Use the written questions instead</a></p></div></div>`;
     if(aiState==='unknown')return `<div class="talkcard">${head}<div><p>Connecting…</p></div></div>`;
     return `<div class="talkcard">${head}<div id="tbody">`+(d.chat.length?'':`<p>I'll walk you through the card one step at a time, starting with what you can see, and ask you questions along the way. The traditional meanings wait until you've made your own reading.</p><div class="btns"><button class="btn pri" data-start>Start the conversation</button></div>`)+
-`${lessonDone(c.id)?`<details class="lib"><summary>Your meaning, from your lesson</summary><p>${esc(LESS[c.id].note)}</p></details>`:''}<div class="chat" id="chat" aria-live="polite"></div>
+`${lessonDone(c.id)?`<details class="lib"><summary>Your meaning, from your lesson</summary><p>${esc(LESS[c.id].note)}</p></details>`:''}<div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="chat" aria-live="polite"></div></div>
 <div class="chat-in" id="chatin"${d.chat.length?'':' hidden'}><label for="cm" class="small"><b>Your reply</b> <span class="muted">(Enter sends)</span></label><textarea id="cm"></textarea></div>
 <p class="small" id="chatmsg"></p>
 <div class="btns"><button class="btn" data-go="-1">Back</button><button class="btn pri" data-send${d.chat.length?'':' hidden'}>Send</button><button class="btn" data-stop hidden>Stop</button><button class="btn" data-go="1">Finish and save</button></div></div></div>`;
@@ -621,7 +631,7 @@ function shapeView(d,nav){
 <div class="btns"><button class="btn pri" data-qstart>Talk it through with Smithw4ite</button></div><p class="small" id="chatmsg"></p>
 <p class="small muted"><a href="#pull" data-qmode="written">Work through it on paper instead</a></p>${fin}`;
     return head+`<div class="box small">Your first draft: <b>${esc(S.first)}</b></div>
-<div class="chat" id="chat" aria-live="polite"></div>
+<div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="chat" aria-live="polite"></div></div>
 <div class="chat-in" id="chatin"><label for="cm" class="small"><b>Your reply</b> <span class="muted">(Enter sends)</span></label><textarea id="cm"></textarea></div>
 <p class="small" id="chatmsg"></p>
 <div class="btns"><button class="btn pri" data-send>Send</button><button class="btn" data-stop hidden>Stop</button></div>
@@ -880,7 +890,7 @@ V.talk=()=>{
   if(aiState==='unknown')return head+'<p>Connecting…</p>';
   if(aiState==='off')return head+'<p>The conversation needs Claude, which isn\'t reachable from here right now. Open the app on claude.ai while signed in to try again.</p>';
   return head+(talk.chat.length?'':`<p><b>Try asking:</b></p><div class="btns">${['Help me shape a question for a reading','What\'s the story behind the Fool?','How do I read reversed cards?','Which cards keep coming up for me?','What do the pillars on the High Priestess mean?'].map(x=>`<button class="btn" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div>`)+
-`<div class="chat" id="chat" aria-live="polite"></div>
+`<div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="chat" aria-live="polite"></div></div>
 <div class="chat-in"><label for="cm" class="small"><b>Your message</b> <span class="muted">(Enter sends)</span></label><textarea id="cm"></textarea>
 <div class="btns"><button class="btn pri" data-send>Send</button><button class="btn" data-stop hidden>Stop</button>${talk.chat.length?'<button class="btn" data-newtalk>New conversation</button>':''}</div></div>
 ${(()=>{const f=talkFinal();return f?`<div class="box"><b>Your question</b><p style="margin:6px 0 0">${esc(f)}</p><div class="btns"><button class="btn pri" data-pullq>${draft&&draft.cardId?'Start a new pull with it':'Start a daily pull with it'}</button></div>${draft&&draft.cardId?'<p class="small muted">This replaces the pull you started and haven\'t saved.</p>':''}</div>`:''})()}
@@ -961,7 +971,7 @@ function lessonView(id){
   if(aiState==='unknown')return top+`<div class="talkcard">${head}<div><p>Connecting…</p></div></div>`;
   const started=!!(L&&L.started);
   const intro=started?'':(mine.length?`<p>You've pulled this card ${mine.length===1?'once':mine.length+' times'}. Here's what you wrote, so we can start there and go further.</p>${mine.slice(0,3).map(rrow).join('')}`:`<p>You haven't pulled this card yet, so we'll start with your own eyes. Then come the cards on either side of it, its Golden Dawn tie and what the old books say, and you finish with the card in your own words.</p>`)+`<div class="btns"><button class="btn pri" data-lstart="${c.id}">Start the lesson</button></div>`;
-  return top+`<div class="talkcard">${head}<div id="tbody">${intro}<div class="chat" id="chat" aria-live="polite"></div>
+  return top+`<div class="talkcard">${head}<div id="tbody">${intro}<div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="chat" aria-live="polite"></div></div>
 <div class="chat-in" id="chatin"${started?'':' hidden'}><label for="cm" class="small"><b>Your reply</b> <span class="muted">(Enter sends)</span></label><textarea id="cm"></textarea></div>
 <p class="small" id="chatmsg"></p>
 <div class="btns"><button class="btn pri" data-send${started?'':' hidden'}>Send</button><button class="btn" data-stop hidden>Stop</button></div></div></div>${started?meaningBox(c,L,!hide):''}`;
@@ -1211,11 +1221,15 @@ lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('l
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB()});
 /* ---------- chats follow new messages; Enter sends ---------- */
 {let follow=true,auto=0,lastY=window.scrollY||0;
- const lastMsg=()=>{const L=document.querySelectorAll('#view .chat .msg');return L.length?L[L.length-1]:null};
- const followChat=()=>{if(!follow||document.body.classList.contains('lbopen'))return;const m=lastMsg();if(!m||!m.getBoundingClientRect)return;const r=m.getBoundingClientRect(),room=Math.min(170,innerHeight*0.3),over=r.bottom-(innerHeight-room);if(over>2){auto=Date.now();window.scrollBy(0,over)}};
+ const boxes=()=>document.querySelectorAll('#view .chatwrap>.chat'),pinned=new WeakMap();
+ const navUpd=b=>{const w=b.parentNode,n=w&&w.querySelector('.chatnav');if(!n)return;const t=n.querySelector('[data-cbtop]'),d=n.querySelector('[data-cbbot]');t.disabled=b.scrollTop<8;d.disabled=b.scrollHeight-b.scrollTop-b.clientHeight<8};
+ const followChat=()=>{if(document.body.classList.contains('lbopen'))return;for(const b of boxes()){if(pinned.get(b)!==false||follow){b.scrollTop=b.scrollHeight;pinned.set(b,true)}navUpd(b)}follow=false};
+ document.addEventListener('scroll',e=>{const b=e.target;if(!b||!b.matches||!b.matches('.chatwrap>.chat'))return;if(Date.now()-auto>300)pinned.set(b,b.scrollHeight-b.scrollTop-b.clientHeight<40);navUpd(b)},{capture:true,passive:true});
+ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-cbtop],[data-cbbot]');if(!t)return;const b=t.closest('.chatwrap').querySelector('.chat');auto=0;b.scrollTo({top:'cbtop' in t.dataset?0:b.scrollHeight,behavior:'smooth'})});
+ window.addEventListener('resize',()=>{for(const b of boxes())navUpd(b)});
  new MutationObserver(ms=>{if(ms.some(x=>{const t=x.target&&x.target.nodeType===3?x.target.parentNode:x.target;return t&&t.closest&&t.closest('.chat')}))requestAnimationFrame(followChat)}).observe($('#view'),{childList:true,subtree:true,characterData:true});
- window.addEventListener('scroll',()=>{const y=window.scrollY;if(y<lastY-4&&Date.now()-auto>300)follow=false;if(innerHeight+y>=document.documentElement.scrollHeight-40)follow=true;lastY=y},{passive:true});
  window.addEventListener('hashchange',()=>{follow=true;auto=Date.now()});
+ requestAnimationFrame(followChat);
  document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-send],[data-spsend],[data-start],[data-lstart],[data-ask],[data-spchat]');if(t){follow=true;auto=Date.now()}},true);
  document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229||!t||(t.id!=='cm'&&t.id!=='spm'))return;const b=document.querySelector(t.id==='cm'?'[data-send]':'[data-spsend]');if(!b||b.disabled||b.hidden)return;e.preventDefault();follow=true;auto=Date.now();b.click()});
 }
@@ -1514,7 +1528,7 @@ ${s.sigOpen?cardPicker('spsig',null,s.sig):''}`;
 function chatBlock(focusLabel){
   const s=spd;if(aiState==='off')return '';
   const msgs=s.chat.map((m,i)=>m.role==='user'?`<div class="msg me">${esc(m.content)}</div>`:`<div class="msg ai"><b>Smithw4ite</b><span>${esc(clean(m.content))}</span></div>`).join('');
-  return `<div class="chat" id="spchat" aria-live="polite">${msgs}</div>${s.chatOn?`<div class="chat-in"><label for="spm" class="small"><b>Your reply</b> <span class="muted">(Enter sends)</span></label><textarea id="spm" style="min-height:70px"></textarea></div><p class="small" id="spcmsg"></p><div class="btns"><button class="btn pri" data-spsend${spBusy?' disabled':''}>Send</button><button class="btn" data-spstop${spBusy?'':' hidden'}>Stop</button><button class="btn" data-spchat="${esc(focusLabel)}">Ask about this card</button></div>`:`<div class="btns"><button class="btn" data-spchat="${esc(focusLabel)}">Talk it over with Smithw4ite</button></div>`}`;
+  return `<div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="spchat" aria-live="polite">${msgs}</div></div>${s.chatOn?`<div class="chat-in"><label for="spm" class="small"><b>Your reply</b> <span class="muted">(Enter sends)</span></label><textarea id="spm" style="min-height:70px"></textarea></div><p class="small" id="spcmsg"></p><div class="btns"><button class="btn pri" data-spsend${spBusy?' disabled':''}>Send</button><button class="btn" data-spstop${spBusy?'':' hidden'}>Stop</button><button class="btn" data-spchat="${esc(focusLabel)}">Ask about this card</button></div>`:`<div class="btns"><button class="btn" data-spchat="${esc(focusLabel)}">Talk it over with Smithw4ite</button></div>`}`;
 }
 function guide(id,open){
   const q=Q(id),c=BY[id];if(!c)return '';
@@ -1906,7 +1920,7 @@ connectAI();
 <script>
 (()=>{const w=document.querySelector('.scrollbtns'),t=document.getElementById('sbtop'),b=document.getElementById('sbbot');
 const H=()=>Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);
-const upd=()=>{const y=window.scrollY,vh=window.innerHeight,lb=document.querySelector('.lb:not([hidden])');w.hidden=H()<vh*1.5||!!(lb&&lb.offsetParent!==null&&getComputedStyle(lb).display!=='none');t.disabled=y<40;b.disabled=y+vh>H()-40};
+const upd=()=>{const y=window.scrollY,vh=window.innerHeight,lb=document.querySelector('.lb:not([hidden])');w.hidden=H()<vh*1.5||!!document.querySelector('#view .chatwrap')||!!(lb&&lb.offsetParent!==null&&getComputedStyle(lb).display!=='none');t.disabled=y<40;b.disabled=y+vh>H()-40};
 t.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 b.addEventListener('click',()=>window.scrollTo({top:H(),behavior:'smooth'}));
 window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);
