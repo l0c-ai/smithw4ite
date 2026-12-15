@@ -1,10 +1,10 @@
-/* Smithw4ite phone app and web version: talks to Ano's key server instead of Claude, and (in the Android app) sets the daily pull reminder. */
+/* Smithwaite phone app and web version: talks to Ano's key server instead of Claude, and (in the Android app) sets the daily pull reminder. */
 (function(){
   const C=window.SW_CONFIG||{};
   const devId=(()=>{try{let v=localStorage.getItem('sw.device');if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).replace(/[^A-Za-z0-9-]/g,'');localStorage.setItem('sw.device',v)}return v}catch(e){return 'nostorage-'+Date.now()}})();
   const getCode=()=>{try{return localStorage.getItem('sw.code')||''}catch(e){return ''}};
   const setCode=v=>{try{v?localStorage.setItem('sw.code',v):localStorage.removeItem('sw.code')}catch(e){}};
-  const askCode=wrong=>{let v=null;try{v=window.prompt(wrong?'That friend code didn\'t work. Check the message Ano sent you and type it again.':'Smithw4ite needs the friend code from the message Ano sent you. Type it here once.','')}catch(e){}
+  const askCode=wrong=>{let v=null;try{v=window.prompt(wrong?'That friend code didn\'t work. Check the message Ano sent you and type it again.':'Smithwaite needs the friend code from the message Ano sent you. Type it here once.','')}catch(e){}
     return (v||'').trim()};
   const err=(code,text)=>{const e=new Error(code);e.code=code;if(text)e.text=text;return e};
   const toData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
@@ -116,7 +116,7 @@
     start(o){o=o||{};return window.Capacitor?listenNative(o):WebSR?listenWeb(o):Promise.reject(err('listen_failed'))}
   };
   // Messages for a missing or wrong friend code.
-  addEventListener('DOMContentLoaded',()=>{try{ERR.need_code='Smithw4ite needs the friend code from Ano\'s message. Send your message again to type it in.';ERR.bad_code='That friend code didn\'t work. Send your message again to type it in.'}catch(e){}});
+  addEventListener('DOMContentLoaded',()=>{try{ERR.need_code='Smithwaite needs the friend code from Ano\'s message. Send your message again to type it in.';ERR.bad_code='That friend code didn\'t work. Send your message again to type it in.'}catch(e){}});
 
   const P=()=>(window.Capacitor&&window.Capacitor.Plugins)||{};
   if(!window.Capacitor){
@@ -139,13 +139,13 @@
       let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();
       if(p.display!=='granted')return 'denied';
       const [h,m]=String(time||'09:00').split(':').map(Number);
-      await LN.schedule({notifications:[{id:1,title:'Smithw4ite',body:'Time for your daily pull. Which card is waiting for you today?',schedule:{on:{hour:h||0,minute:m||0},allowWhileIdle:true},extra:{go:'pull'}}]});
+      await LN.schedule({notifications:[{id:1,title:'Smithwaite',body:'Time for your daily pull. Which card is waiting for you today?',schedule:{on:{hour:h||0,minute:m||0},allowWhileIdle:true},extra:{go:'pull'}}]});
       return 'on';
     },
     async saveFile(name,text){
       const FS=P().Filesystem,SH=P().Share;if(!FS||!SH)throw new Error('none');
       const w=await FS.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
-      await SH.share({title:'Smithw4ite backup',files:[w.uri],dialogTitle:'Save your backup'});
+      await SH.share({title:'Smithwaite backup',files:[w.uri],dialogTitle:'Save your backup'});
       return 'Choose where to keep it, like Google Drive or Files.';
     }
   };

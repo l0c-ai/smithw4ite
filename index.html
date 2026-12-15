@@ -7,17 +7,17 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Smithw4ite">
-<title>Smithw4ite</title>
-<meta name="claude:search" content="A tarot companion app for learning the Smith-Waite deck. You log a daily card pull from your own deck, or let the app draw one, then talk the card through with Smithw4ite, which asks questions, keep a journal of past pulls, look back over them on a history calendar that lines up repeating cards with your own questions and answers, chat freely about tarot, study zoomable scans of all 78 original 1909 cards and read eleven old tarot texts, from Etteilla's key words (1791) and Waite (1911) to Thierens (1930), in a built-in library. It looks like a plain 1990s web page with a yellow sidebar menu, a cream banner of small card pictures and a purple script title. Also called a tarot journal or daily tarot pull app.">
+<meta name="apple-mobile-web-app-title" content="Smithwaite">
+<title>Smithwaite</title>
+<meta name="claude:search" content="A tarot companion app for learning the Smith-Waite deck. You log a daily card pull from your own deck, or let the app draw one, then talk the card through with Smithwaite, which asks questions, keep a journal of past pulls, look back over them on a history calendar that lines up repeating cards with your own questions and answers, chat freely about tarot, study zoomable scans of all 78 original 1909 cards and read twelve old tarot texts, from Etteilla's key words (1791) and Waite (1911) to Thierens (1930), in a built-in library. It looks like a plain 1990s web page with a yellow sidebar menu, a cream banner of small card pictures and a purple script title. Also called a tarot journal or daily tarot pull app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#1C1822;color:#EDE8F2;font:15px/1.45 'Times New Roman',Times,serif;overflow-x:clip}
-a{color:#9DB8FF}a:hover{color:#D9B8F2}
-:focus-visible{outline:3px solid #D9B8F2;outline-offset:2px}
+body{margin:0;background:#F5EEDC;color:#221C26;font:15px/1.45 'Times New Roman',Times,serif;overflow-x:clip}
+a{color:#2B47A0}a:hover{color:#6A2C91}
+:focus-visible{outline:3px solid #6A2C91;outline-offset:2px}
 .wrap{max-width:920px;margin:0 auto;padding:6px}
 .banner{border:3px double #808080;background:#F4F1E6;padding:6px 10px}
 .strip{display:flex;justify-content:space-between;gap:3px;overflow:hidden;height:52px}
@@ -74,6 +74,15 @@ textarea{min-height:120px;resize:vertical}
 .entry .body{padding:0 10px 10px}
 .entry dt{font-weight:bold;font-size:13px;margin-top:8px}
 .entry dd{margin:0;white-space:pre-wrap}
+.kindtag{display:inline-block;font-size:11px;font-weight:bold;line-height:1.4;padding:0 6px;margin:0 0 2px;border:1px solid #808080;background:#E8E0F0;color:#3B1A57}
+.kindtag.k-sp{background:#DDEFE8;color:#0E4A36}
+.kindtag.k-tk{background:#FCEFD2;color:#5A3A00}
+.kindtag.k-now{background:#fff;color:#000;border-style:dashed}
+details.convo{margin:2px 0 0}
+details.convo>summary{cursor:pointer;color:#0000EE;min-height:32px;display:flex;align-items:center}
+details.convo .cv{white-space:normal;margin:4px 0 0}
+details.convo .cv p{margin:0 0 8px;white-space:pre-wrap}
+.entry .spthumbs.tk{display:flex;gap:2px}
 .bar{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:13px}
 .bar span:first-child{width:9em;flex:none}
 .bar i{display:block;height:14px;background:#6A2C91;border:1px solid #000;min-width:3px}
@@ -130,7 +139,7 @@ textarea{min-height:120px;resize:vertical}
 .chatnav{flex:none;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
 .chatnav .btn{width:36px;height:36px;min-height:36px;padding:0;font-size:14px;line-height:1}
 .chatnav .btn:disabled{opacity:.45}
-.chatwrap>.chat{flex:1 1 auto;min-width:0;margin:0;max-height:52vh;max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:2px inset #808080;background:rgba(255,255,255,.05);padding:8px}
+.chatwrap>.chat{flex:1 1 auto;min-width:0;margin:0;max-height:52vh;max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:2px inset #808080;background:rgba(255,255,255,.55);padding:8px}
 @media (min-height:900px){.chatwrap>.chat{max-height:58vh;max-height:58dvh}}
 .lb .lbside .chatwrap{display:block;margin:0}
 .lb .lbside .chatnav{display:none}
@@ -146,7 +155,7 @@ img.card{display:block;border:1px solid #000;background:#E6E6E6;height:auto;aspe
 .zoom.fit img{width:100%;max-width:560px;height:auto}
 .zoom.flip img{transform:rotate(180deg)}
 .backbar{margin:0 0 8px}
-.cardpane{position:sticky;top:0;z-index:2;background:#1C1822;padding:4px 0;border-bottom:1px solid #808080;display:flex;gap:10px;align-items:flex-start}
+.cardpane{position:sticky;top:0;z-index:2;background:#F5EEDC;padding:4px 0;border-bottom:1px solid #808080;display:flex;gap:10px;align-items:flex-start}
 .cardpane h2{margin:2px 0}
 .cardpane p{margin:2px 0}
 .thumb{flex:none;padding:0;border:0;background:none;cursor:zoom-in;line-height:0}
@@ -269,8 +278,8 @@ button.gmcell{cursor:pointer}
 .invoc ol{margin:4px 0;padding-left:20px;font-style:italic}
 .spthumbs{display:flex;gap:2px;flex:none}
 /* dark page: light panels keep dark text */
-.muted{color:#BDB6C6}
-.step,.gmrh{color:#D9B8F2}
+.muted{color:#5E5668}
+.step,.gmrh{color:#6A2C91}
 .grid a,.gal a,.lpath a,.slot,.gmpic{color:inherit}
 .slot[aria-pressed=true]{color:#000}
 .banner,.box,.entry,.rep,details.lib,.msg,.gmcell,.moods label,.bexp.hi{color:#000}
@@ -287,8 +296,8 @@ button.gmcell{cursor:pointer}
 <div class="wrap">
 <header class="banner">
 <div class="strip" id="strip" aria-hidden="true"></div>
-<h1><a href="#home" aria-label="Smithw4ite">Smithw4<svg class="four" viewBox="0 -1768 1496 2555" aria-hidden="true" focusable="false"><path transform="scale(1,-1)" fill="currentColor" d="M723 -115 587 -43Q656 68 757.5 205.0Q859 342 971 477Q942 485 905.0 496.0Q868 507 821 522Q762 541 706.0 560.0Q650 579 597 595Q491 522 418.5 506.5Q346 491 289 491Q218 491 174.0 511.0Q130 531 130 562Q130 598 166.0 619.5Q202 641 257.5 650.0Q313 659 369 659Q416 659 456.5 655.5Q497 652 555 640Q634 709 720.5 802.5Q807 896 891.0 1000.0Q975 1104 1047.0 1204.5Q1119 1305 1169 1386Q1253 1396 1308.0 1405.0Q1363 1414 1417 1414Q1438 1414 1445.0 1411.5Q1452 1409 1452 1402Q1452 1397 1445.5 1393.0Q1439 1389 1411 1378Q1368 1360 1335.0 1330.5Q1302 1301 1240 1239Q1218 1217 1172.0 1165.5Q1126 1114 1064.0 1044.5Q1002 975 932.0 901.0Q862 827 792.5 759.0Q723 691 662 643L634 621Q676 611 729.0 596.5Q782 582 850 562L1005 518Q1170 950 1318 1384Q1330 1392 1352 1390Q1225 950 1105 494Q1171 480 1237 480Q1316 480 1387.0 496.5Q1458 513 1498 535Q1524 549 1541.0 563.0Q1558 577 1568 577Q1578 577 1578 569Q1578 563 1546 536Q1499 498 1432.5 478.5Q1366 459 1303.5 452.5Q1241 446 1203 446Q1166 446 1137.5 447.0Q1109 448 1075 453Q969 308 874.5 157.5Q780 7 723 -115ZM301 516Q337 516 378.5 527.0Q420 538 472 575Q485 584 498.5 594.0Q512 604 525 615Q486 624 449.0 629.5Q412 635 377 635Q281 635 237.5 613.0Q194 591 194 557Q194 531 232.0 523.5Q270 516 301 516Z"/></svg>ite</a></h1>
-<p class="tag">A companion for learning the Smith-Waite tarot, one card at a time</p>
+<h1><a href="#home">Smithwaite</a></h1>
+<p class="tag">A companion for learning the Smith-Waite tarot</p>
 </header>
 <hr>
 <div class="cols">
@@ -425,7 +434,7 @@ async function delReading(id){
   readings=readings.filter(x=>x.id!==id);
 }
 let ai=null,aiState='unknown';
-/* --- letting Smithw4ite see the card scans --- */
+/* --- letting Smithwaite see the card scans --- */
 const IMGC=new Map();let imgCaps,imgOff=false;
 async function imgLim(){if(imgCaps)return imgCaps;let l=null;try{l=ai&&ai.limits?await ai.limits():null}catch(e){l=null}if(l&&l.images&&l.images.maxCount>0)imgCaps=l.images;return imgCaps||{maxCount:4,maxInputBytes:2000000}}
 async function mkCardImg(id,rev,h){
@@ -457,7 +466,7 @@ async function seeCards(list,opt={}){
   const ok=[];got.forEach((g,i)=>{if(g&&(!lim.maxInputBytes||g.b.size<=lim.maxInputBytes))ok.push({...list[i],...g})});
   if(!ok.length)return oldNote?{images:[],note:oldNote}:null;
   const lines=ok.map((x,i)=>`${i+1}. ${BY[x.id].name}${x.rev?(x.turned?' (reversed: shown upside down, the way they drew it)':' (they drew it reversed; the scan is shown the right way up)'):''}${x.why?` — ${x.why}`:''}`).join('\n');
-  const note=`\n\nYou can see the cards. With the latest message the app has attached ${ok.length===1?'a scan':ok.length+' scans'} of Pamela Colman Smith's 1909 artwork, in this order:\n${lines}\nLook at ${ok.length===1?'this picture':'these pictures'} yourself and use what is really in ${ok.length===1?'it':'them'}: check the details they mention, answer questions about the artwork, and gently correct a detail that isn't there. Never say you can't see an attached card. Where these instructions say to describe the artwork only as far as you're sure of it, the scan is now your source for the attached cards; for any other card that caution still holds. Keep the teaching order: let them look and say what they see first, and don't describe a picture for them before they've had their go, unless they ask. Describe a picture at most once in this conversation: these scans are sent only this time, so in later replies don't describe ${ok.length===1?'it':'them'} again unless they ask.${opt.hideName?' The scan shows the card\'s printed title at the bottom; don\'t read it out or name the card before the lesson reaches part 2.':''}`;
+  const note=`\n\nYou can see the cards. With the latest message the app has attached ${ok.length===1?'a scan':ok.length+' scans'} of Pamela Colman Smith's 1909 artwork, in this order:\n${lines}\nLook at ${ok.length===1?'this picture':'these pictures'} yourself and use what is really in ${ok.length===1?'it':'them'}: check the details they mention, answer questions about the artwork, and gently correct a detail that isn't there. Never say you can't see an attached card. Where these instructions say to describe the artwork only as far as you're sure of it, the scan is now your source for the attached cards; for any other card that caution still holds. Keep the teaching order: let them look and say what they see first, and don't describe a picture for them before they've had their go, unless they ask. Describe a picture at most once in this conversation: these scans are sent only this time, so in later replies don't describe ${ok.length===1?'it':'them'} again unless they ask. This is only about what you see; it never stops you showing them a card with the tag, as often as they ask.${opt.hideName?' The scan shows the card\'s printed title at the bottom; don\'t read it out or name the card before the lesson reaches part 2.':''}`;
   return {images:ok.map(x=>x.b),note:note+oldNote,mark(){if(cv){cv.seenCards=cv.seenCards||{};for(const x of ok)cv.seenCards[kOf(x)]=n}}};
 }
 async function aiSee(turns,opts,see){
@@ -504,7 +513,7 @@ async function connect(){
     col=db.collection('data/users/'+uid);where='account';
     const t=setTimeout(()=>{loadNote='Your journal is taking a while to load, so what you see may be out of date.';paint(1)},10000);
     col.onSnapshot(async snap=>{
-      const all=snap.docs.map(d=>d.data());spSync(all);const remote=all.filter(d=>d&&d.kind==='reading'),td=all.find(d=>d&&d.kind==='talk');
+      const all=snap.docs.map(d=>d.data());spSync(all);talkSync(all,snap.metadata.fromCache);const remote=all.filter(d=>d&&d.kind==='reading'),td=all.find(d=>d&&d.kind==='talk');
       if(td&&Array.isArray(td.chat)&&(td.at||'')>(talk.at||'')&&!busy){talk=JSON.parse(JSON.stringify({chat:td.chat,at:td.at,hist:td.hist||null}));LS.set('sw.talk',talk)}
       {const cur=busy?curLesson():null;let ch=false;for(const l of all.filter(x=>x&&x.kind==='lesson'&&BY[x.cardId])){const m=LESS[l.cardId];if((!m||(l.at||'')>(m.at||''))&&l!==cur&&!(cur&&cur.cardId===l.cardId)){LESS[l.cardId]=JSON.parse(JSON.stringify(l));ch=true}}if(ch)keepLessons();
        if(!snap.metadata.fromCache)for(const l of Object.values(LESS)){const r=all.find(x=>x&&x.id===l.id);if(l.at&&(!r||l.at>(r.at||'')))col.doc(l.id).set(JSON.parse(JSON.stringify(l))).catch(()=>{})}}
@@ -572,7 +581,7 @@ V.home=()=>{
   return `<section>${pull}</section>
 <section><h2>What I've Noticed</h2>${noticed()}</section>
 <section><h2>Learn the Deck</h2><p>Walk through all <a href="#cards">78 cards</a> with your own notes on each, or open the <a href="#gallery">gallery</a> to study the full-size 1909 scans. Waite's 1911 book and ten more old tarot texts are in the <a href="#library">library</a>.</p></section>
-<section><h2>Talk It Over</h2><p>Ask Smithw4ite anything about tarot, a card or your own readings on the <a href="#talk">Talk</a> page.</p></section>
+<section><h2>Talk It Over</h2><p>Ask Smithwaite anything about tarot, a card or your own readings on the <a href="#talk">Talk</a> page.</p></section>
 <section class="sec"><div><h2>Meet Pamela Colman Smith</h2><p>The artist who painted this deck in 1909, and who this app is named for. Read <a href="#pamela">her story</a>.</p></div></section>
 <p class="center"><b>Have fun and good luck!</b></p>`;
 };
@@ -586,7 +595,24 @@ function noticed(){
   return `<p>No card has repeated in the last 30 days. ${maj} of your ${recent.length} pulls were Major Arcana. Look back over them on the <a href="#history">History</a> page.</p>`;
 }
 
-V.pull=()=>{
+let pullAsk=false,rsAsk='';
+const RS={sp:['Start this reading over?','Your question, cards and notes for this reading will be cleared, and the same spread starts fresh. Readings you\'ve already saved stay in your journal.','Start this reading over'],
+ ls:['Start this lesson over?','The conversation, answers and meaning you\'ve written so far for this lesson will be cleared. Lessons you\'ve finished, and your meanings from them, stay.','Start this lesson over'],
+ qs:['Start the question over?','Your first draft, notes and the conversation about this question will be cleared. Readings you\'ve already saved stay in your journal.','Start the question over']};
+function rsBar(k){const r=RS[k];return rsAsk===k?`<div class="box small" id="rsbox"><b>${r[0]}</b> ${r[1]}<div class="btns"><button class="btn pri" data-rs="yes" data-rsk="${k}">Yes, start over</button><button class="btn" data-rs="no">Keep going</button></div></div>`
+  :`<div class="btns" style="justify-content:flex-end;margin:0 0 6px"><button class="btn" data-rs="ask" data-rsk="${k}">${r[2]}</button></div>`}
+function spStarted(s){return !!(s&&(s.stage!=='setup'||(s.question||'').trim()||(s.qfirst||'').trim()||s.sig||(s.cards&&s.cards.length)||(s.chat&&s.chat.length)||s.gm))}
+function qsStarted(d){const S=d&&d.shape;return !!(S&&(S.started||(S.chat&&S.chat.length)||['first','notes','happened','leaning','could'].some(k=>(S[k]||'').trim())))}
+function pullStarted(d){return !!(d&&(d.step>0||d.question||d.cardId||d.shaping||(d.shape&&(d.shape.started||(d.shape.first||'').trim()))||(d.chat&&d.chat.length)))}
+function pullBar(){const d=draft;if(!pullStarted(d)){pullAsk=false;return ''}
+  return pullAsk?`<div class="box small" id="pullreset"><b>Start this pull over?</b> Your question, card and answers for this pull will be cleared. Readings you've already saved stay in your journal.<div class="btns"><button class="btn pri" data-pullreset="yes">Yes, start over</button><button class="btn" data-pullreset="no">Keep going</button></div></div>`
+    :`<div class="btns" style="justify-content:flex-end;margin:0 0 6px"><button class="btn" data-pullreset="ask">Start over</button></div>`}
+function pullGo(dir){const chat=draft.mode!=='steps'&&aiState!=='off';let n=draft.step+dir;
+    if(chat&&draft.step===2&&dir>0)n=STEPS.length+2;
+    if(chat&&draft.step===STEPS.length+2&&dir<0)n=2;
+    draft.step=Math.max(0,n);keepDraft();go()}
+V.pull=()=>{const h=pullView();return pullBar()+h};
+function pullView(){
   if(!draft)draft=newDraft('deck');
   const d=draft,c=d.cardId&&BY[d.cardId],last=STEPS.length+1;
   const nav=(next,nextLabel)=>`<div class="btns">${d.step>0?'<button class="btn" data-go="-1">Back</button>':''}<button class="btn pri" data-go="1"${next?'':' disabled'}>${nextLabel||'Next'}</button></div>`;
@@ -636,7 +662,7 @@ ${c?`<p style="margin-top:8px">Picked: <b>${esc(c.name)}</b>${d.reversed?' (reve
         :`<div class="btns"><button class="btn" data-show${ok?'':' disabled'}>Show traditional keywords</button></div>${ok?'':'<p class="small">Write your own take in step 2 or 4 first, then the keywords open up.</p>'}`;
     }
     return `<div class="sec">${artBox(c,60,d.reversed)}<div><p class="step">Step ${i+1} of 6</p><h2>${s.t}</h2><p class="small muted">${esc(c.name)}${d.reversed?' (reversed)':''}${d.by==='app'?' · look at it in your own deck':''} · <a href="#study-${c.id}">full size</a></p></div></div>
-<p>${s.p}</p>${qbox}${extra}${i===5?lessonNoteBox(c.id):''}${s.h?`<p class="note muted">${s.h}</p>`:''}
+${aiState!=='off'?`<p class="small muted"><a href="#pull" data-mode="chat">Talk it through with Smithwaite instead</a>${d.chat&&d.chat.length?' (your conversation is still there)':''}</p>`:''}<p>${s.p}</p>${qbox}${extra}${i===5?lessonNoteBox(c.id):''}${s.h?`<p class="note muted">${s.h}</p>`:''}
 <label for="ta" class="small"><b>Your answer</b></label>
 <textarea id="ta" data-a="${i}">${esc(d.answers[i])}</textarea>${nav(true)}`;
   }
@@ -653,7 +679,7 @@ ${d.question?`<div class="box small">Your question: <b>${esc(d.question)}</b>${d
 };
 function shapeView(d,nav){
   const S=shapeOf(d),chatOn=aiState!=='off'&&S.mode!=='written';
-  const head=`<p class="step">Before you draw</p><h2>Shape your question</h2>`;
+  const head=(qsStarted(d)?rsBar('qs'):'')+`<p class="step">Before you draw</p><h2>Shape your question</h2>`;
   const fin=`<label for="dq" class="small"><b>Your question now</b></label>
 <input id="dq" type="text" data-f="question" value="${esc(d.question)}">
 <p class="small muted">Stop when it sounds like something you'd actually ask and you're curious about the answer.</p>
@@ -663,7 +689,7 @@ function shapeView(d,nav){
   if(chatOn){
     if(aiState==='unknown')return head+'<p>Connecting…</p>';
     if(!S.started)return head+`<p>Start with the question you actually want to ask, even if it sounds petty, frightened, or like a demand for a particular answer. Keep that first draft. It tells us what we risk losing when we tidy up the wording.</p>${firstBox}
-<div class="btns"><button class="btn pri" data-qstart>Talk it through with Smithw4ite</button></div><p class="small" id="chatmsg"></p>
+<div class="btns"><button class="btn pri" data-qstart>Talk it through with Smithwaite</button></div><p class="small" id="chatmsg"></p>
 <p class="small muted"><a href="#pull" data-qmode="written">Work through it on paper instead</a></p>${fin}`;
     return head+`<div class="box small">Your first draft: <b>${esc(S.first)}</b></div>
 <div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="chat" aria-live="polite"></div></div>
@@ -681,11 +707,11 @@ ${ta('leaning','What explanation are you already leaning toward?')}
 ${ta('could','If you had an answer, what would you be able to do or understand?','Try finishing “If I knew, I could…” more than one way. Each ending points to a different question. Imagine a thoughtful answer to each, and start with the one that would still matter after the others.')}
 ${tests}
 <div class="box"><b>The surprise test</b><p style="margin:6px 0 0">Imagine two genuinely different answers. Could both make sense? If every plausible answer agrees with you, look for the word that's doing the deciding.</p><p style="margin:6px 0 0">Read your first draft again. Have you edited out the very thing you cared about? If so, put it back in.</p></div>
-${aiState!=='off'?`<p class="small muted"><a href="#pull" data-qmode="chat">Talk it through with Smithw4ite instead</a></p>`:''}${fin}`;
+${aiState!=='off'?`<p class="small muted"><a href="#pull" data-qmode="chat">Talk it through with Smithwaite instead</a></p>`:''}${fin}`;
 }
 function shapeRules(d){
   const S=shapeOf(d);
-  return `You are Smithw4ite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. You are a teacher, not a fortune teller. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
+  return `You are Smithwaite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. You are a teacher, not a fortune teller. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
 
 Right now they haven't drawn a card yet. You're helping them write the question for today's reading, following their own guide. No card meanings and no answers to the question yet.
 
@@ -709,15 +735,36 @@ Format
 V.saved=()=>{const r=lastSaved,c=r&&BY[r.cardId];if(!c)return V.home();
   return `<div class="sec">${artBox(c,60,r.reversed)}<div><h2>Saved to your journal</h2><p>${esc(c.name)}${r.reversed?' (reversed)':''}, ${esc(nice(r.date))}.</p></div></div><p>${where==='account'?'It\'s saved to your Claude account, so it\'s there on your phone and your computer.':'It\'s saved in this browser only.'}</p><div class="btns"><a class="btn" href="#journal" style="display:inline-flex;align-items:center;text-decoration:none">Open my journal</a><a class="btn" href="#home" style="display:inline-flex;align-items:center;text-decoration:none">Back home</a></div>`;
 };
+function cvLines(chat){return (chat||[]).map(m=>m.role==='user'?`<p><b>You:</b> ${esc(meText(m))}${m.pics&&m.pics.length?pHtml(m.pics):''}</p>`:`<p><b>Smithwaite:</b> ${fillHtml(String(m.content||''))}</p>`).join('')}
+function convo(chat){const n=(chat||[]).length;return n?`<details class="convo"><summary>Read the conversation (${n} message${n===1?'':'s'})</summary><div class="cv">${cvLines(chat)}</div></details>`:''}
+function kindTag(r){return r.kind==='talklog'?'<span class="kindtag k-tk">Talk</span>':r.sp?'<span class="kindtag k-sp">Spread</span>':'<span class="kindtag">Daily pull</span>'}
+let talks=LS.get('sw.talks',[]);
+function keepTalks(){talks.sort((a,b)=>(b.at||'').localeCompare(a.at||''));LS.set('sw.talks',talks)}
+function talkSync(all,cached){const remote=all.filter(d=>d&&d.kind==='talklog'&&typeof d.id==='string');
+  if(cached){const m=new Map(talks.map(x=>[x.id,x]));for(const r of remote)m.set(r.id,{...r,up:true});talks=[...m.values()]}
+  else{const have=new Set(remote.map(r=>r.id)),wait=talks.filter(x=>!x.up&&!have.has(x.id));talks=remote.map(r=>({...r,up:true})).concat(wait);for(const x of wait)upTalk(x)}
+  keepTalks()}
+function upTalk(x){if(!col)return;const {up,...d}=x;col.doc(x.id).set(JSON.parse(JSON.stringify(d))).then(()=>{x.up=true;keepTalks()}).catch(()=>{})}
+function archiveTalk(){const ch=(talk.chat||[]).filter(m=>m&&m.content!=null);if(!ch.some(m=>m.role==='user'))return;
+  const at=talk.at||new Date().toISOString(),x={kind:'talklog',id:'tk'+Date.now(),date:ldate(at),at,chat:ch.slice(-60).map(m=>{const o={role:m.role,content:m.role==='user'?m.content:clean(m.content)};if(m.pics)o.pics=m.pics;return o})};
+  talks.push(x);keepTalks();upTalk(x)}
+function ldate(at){const d=at?new Date(at):new Date();if(isNaN(d))return today();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function talkTitle(chat){const u=(chat||[]).find(m=>m.role==='user'&&meText(m).trim());const t=u?meText(u).trim().replace(/\s+/g,' '):'A photo';return t.length>70?t.slice(0,68)+'…':t}
+function talkCards(chat){const ids=[];for(const m of chat||[])for(const id of mentioned(String(m.content||'')))if(!ids.includes(id))ids.push(id);return ids.slice(0,3)}
+function talkEntry(x,now){const ch=x.chat||[],th=talkCards(ch).map(id=>artBox(BY[id],22,false)).join(''),n=ch.length;
+  return `<details class="entry"><summary>${th?`<span class="spthumbs tk">${th}</span>`:''}<span>${now?'<span class="kindtag k-tk">Talk</span> <span class="kindtag k-now">In progress</span>':kindTag(x)}<br><b>${esc(talkTitle(ch))}</b><br><span class="small">${esc(nice(ldate(x.at)))} · ${n} message${n===1?'':'s'}</span></span></summary><div class="body"><div class="cv" style="margin-top:6px">${cvLines(ch)}</div>`+
+  (now?`<div class="btns"><a class="btn" href="#talk" style="display:inline-flex;align-items:center;text-decoration:none">Go to Talk</a></div>`:`<div class="btns" data-del-wrap="${esc(x.id)}"><button class="btn" data-tkdel="${esc(x.id)}">Delete entry</button></div>`)+`</div></details>`}
 function entry(r,open){
   if(r.sp)return spEntry(r,open);
   const c=BY[r.cardId];if(!c)return '';
-  const rows=STEPS.map((s,i)=>r.answers&&r.answers[i]?`<dt>${s.t}</dt><dd>${esc(r.answers[i])}</dd>`:'').join('')+(r.chat&&r.chat.length?`<dt>Conversation</dt><dd>${r.chat.map(m=>`<b>${m.role==='user'?'You':'Smithw4ite'}:</b> ${esc(m.content)}`).join('\n\n')}</dd>`:'');
-  return `<details class="entry"${open?' open':''}><summary>${artBox(c,30,r.reversed)}<span><b>${esc(c.name)}</b>${r.reversed?' (reversed)':''}<br><span class="small">${esc(nice(r.date))}${r.mood?' · '+esc(r.mood):''}${r.by==='app'?' · drawn by the app':''}</span></span></summary><div class="body"><dl>${r.qfirst&&r.qfirst!==r.question?`<dt>First draft of the question</dt><dd>${esc(r.qfirst)}</dd>`:''}${r.qwork?[['notes','Free writing'],['happened','What made me ask today'],['leaning','Explanation I was leaning toward'],['could','If I had an answer, I could']].map(([k,l])=>r.qwork[k]?`<dt>${l}</dt><dd>${esc(r.qwork[k])}</dd>`:'').join(''):''}${r.qchat&&r.qchat.length?`<dt>Shaping the question</dt><dd>${r.qchat.map(m=>`<b>${m.role==='user'?'You':'Smithw4ite'}:</b> ${esc(m.content)}`).join('\n\n')}</dd>`:''}${r.question?`<dt>Question</dt><dd>${esc(r.question)}</dd>`:''}${rows}${r.summary?`<dt>${r.question?'My answer':'My reading'}</dt><dd>${esc(r.summary)}</dd>`:''}${r.followup?`<dt>Follow-up</dt><dd>${esc(r.followup)}</dd>`:''}${r.back?`<dt>Looking back${r.backAt?` <span class="small muted">(${esc(nice(r.backAt.slice(0,10)))})</span>`:''}</dt><dd>${esc(r.back)}</dd>`:''}</dl>${backBox(r)}
+  const rows=STEPS.map((s,i)=>r.answers&&r.answers[i]?`<dt>${s.t}</dt><dd>${esc(r.answers[i])}</dd>`:'').join('')+(r.chat&&r.chat.length?`<dt>Conversation</dt><dd>${convo(r.chat)}</dd>`:'');
+  return `<details class="entry"${open?' open':''}><summary>${artBox(c,30,r.reversed)}<span>${kindTag(r)}<br><b>${esc(c.name)}</b>${r.reversed?' (reversed)':''}<br><span class="small">${esc(nice(r.date))}${r.mood?' · '+esc(r.mood):''}${r.by==='app'?' · drawn by the app':''}</span></span></summary><div class="body"><dl>${r.qfirst&&r.qfirst!==r.question?`<dt>First draft of the question</dt><dd>${esc(r.qfirst)}</dd>`:''}${r.qwork?[['notes','Free writing'],['happened','What made me ask today'],['leaning','Explanation I was leaning toward'],['could','If I had an answer, I could']].map(([k,l])=>r.qwork[k]?`<dt>${l}</dt><dd>${esc(r.qwork[k])}</dd>`:'').join(''):''}${r.qchat&&r.qchat.length?`<dt>Shaping the question</dt><dd>${convo(r.qchat)}</dd>`:''}${r.question?`<dt>Question</dt><dd>${esc(r.question)}</dd>`:''}${rows}${r.summary?`<dt>${r.question?'My answer':'My reading'}</dt><dd>${esc(r.summary)}</dd>`:''}${r.followup?`<dt>Follow-up</dt><dd>${esc(r.followup)}</dd>`:''}${r.back?`<dt>Looking back${r.backAt?` <span class="small muted">(${esc(nice(r.backAt.slice(0,10)))})</span>`:''}</dt><dd>${esc(r.back)}</dd>`:''}</dl>${backBox(r)}
 <div class="btns" data-del-wrap="${esc(r.id)}"><button class="btn" data-del="${esc(r.id)}">Delete entry</button></div></div></details>`;
 }
 V.journal=()=>`<h2>Journal</h2>${loadNote?`<p class="note">${esc(loadNote)}</p>`:''}
-${readings.length?readings.map((r,i)=>entry(r,i===0)).join(''):'<p>No readings yet. Your first <a href="#pull" data-new="deck">daily pull</a> will show up here.</p>'}
+${(()=>{const all=readings.map(r=>({at:r.at||r.date||'',r})).concat(talks.map(x=>({at:x.at||'',x}))).sort((a,b)=>b.at.localeCompare(a.at));
+  const cur=talk.chat&&talk.chat.some(m=>m.role==='user')?talkEntry({chat:talk.chat,at:talk.at},true):'';
+  return (all.length||cur)?`<p class="small muted">Daily pulls, spreads and Talk conversations, newest first. Tap one to open it.</p>`+cur+all.map((o,i)=>o.r?entry(o.r,false):talkEntry(o.x)).join(''):'<p>No readings yet. Your first <a href="#pull" data-new="deck">daily pull</a> will show up here.</p>'})()}
 ${readings.length?`<div class="btns"><button class="btn" data-copy>Copy my journal</button></div><p class="small" id="cmsg">Copies every entry as text you can paste somewhere safe as a backup.</p>`:''}`;
 function findCards(q){const t=q.toLowerCase(),r=[];for(const c of CARDS){let how=0;if(c.name.toLowerCase().includes(t))how=1;else if(String(c.kw||'').toLowerCase().includes(t))how=2;else{const w=LIB&&LIB[c.id];if(w&&[w.d,w.u,w.r].join(' ').toLowerCase().includes(t))how=3;else if(MORE&&MORE[c.id]&&MORE[c.id].some(x=>x.t.toLowerCase().includes(t)))how=4}if(how)r.push([how,c])}return r.sort((a,b)=>a[0]-b[0])}
 V.cards=()=>{
@@ -828,7 +875,7 @@ V.history=()=>{
 ${list.length?`<h3>Calendar</h3>${calendar(list)}${day&&day.length?`<h4>${esc(nice(hday))}</h4>${day.map(r=>entry(r,true)).join('')}<div class="btns"><button class="btn" data-hday="">Close this day</button></div>`:''}
 <h3>What repeats</h3>${reps.length?reps.map(x=>`<details class="rep"><summary>${esc(x.t)}</summary><div class="body"><p class="backq">${esc(pickQ(x.k,x.key))}</p>${x.L.map(rrow).join('')}</div></details>`).join(''):`<p>Nothing repeats in ${hfOn()?'these pulls':'your pulls'} yet. Once a card, a number or a suit comes back, its days show up here side by side.</p>`}
 ${due.length?`<h3>Ready to look back on</h3><p class="small">These are a week old or more. Add a note on how things turned out.</p>${due.map(r=>entry(r,false)).join('')}`:''}
-<div class="box"><b>Ask Smithw4ite about these</b><p class="small" style="margin:4px 0">Takes ${list.length===1?'this pull':`these ${Math.min(list.length,40)} pulls`} to Talk. Smithw4ite points out what repeats and asks you about it. It won't tell you what it means.</p><div class="btns"><button class="btn pri" data-hask>Ask Smithw4ite</button></div></div>
+<div class="box"><b>Ask Smithwaite about these</b><p class="small" style="margin:4px 0">Takes ${list.length===1?'this pull':`these ${Math.min(list.length,40)} pulls`} to Talk. Smithwaite points out what repeats and asks you about it. It won't tell you what it means.</p><div class="btns"><button class="btn pri" data-hask>Ask Smithwaite</button></div></div>
 <details class="rep"><summary>Counts</summary><div class="body">${bars(list)}</div></details>
 <h3>${hfOn()?'Matching pulls':'All pulls'}</h3>${list.slice(0,40).map(r=>entry(r,false)).join('')}${list.length>40?`<p class="small">Showing the 40 most recent. Narrow the filter to see older ones, or open the <a href="#journal">Journal</a>.</p>`:''}`:''}`;
 };
@@ -897,11 +944,11 @@ ${libBlocks(c)}`;
 V.library=()=>{
   const list=SHELF?SHELF.map(b=>`<li><b>${esc(b.author)}, <a href="#book-${b.id}"><i>${esc(b.title)}</i></a> (${b.year}).</b> ${esc(b.about)} <span class="small muted">About ${(Math.round(b.words/1000)*1000||b.words).toLocaleString("en-US")} words.</span>${b.gap?`<span class="small src">${esc(b.gap.split('(')[0].trim())}.</span>`:''}</li>`).join(''):'<li>Loading the books…</li>';
   return `<h2>Library</h2>
-<p>Free old tarot books and chapters, built into the app. Read any of them here. When you talk about a card, Smithw4ite reads what each book says about that card, word for word, and names the book.</p>
+<p>Free old tarot books and chapters, built into the app. Read any of them here. When you talk about a card, Smithwaite reads what each book says about that card, word for word, and names the book.</p>
 <ul class="books">${list}</ul>
 <p class="small">Waite's own description and meanings for each card also sit on every card's <a href="#gallery">study page</a>, and the other books' passages sit under them.</p>
 <p class="small">Old books carry old ideas, including the made-up story that tarot came from ancient Egypt. Tarot began as a card game in 15th-century Italy. Several of these writers also number Justice and Strength the other way round from Smith's deck, and the Golden Dawn named its court cards differently.</p>
-<p class="small">Where the texts come from: the Internet Sacred Text Archive's scans (Mathers, Papus, Waite, Ouspensky, Foli, Weston, Hall, Thierens), gathered on GitHub by the tarot_corpus and mahabrain projects, and cleaned editions of Book T, Case, Papus's trump chapters and Etteilla's key words from the recursive-tarot project on GitHub. Each book's page says more.</p>`};
+<p class="small">Where the texts come from: the Internet Sacred Text Archive's scans (Mathers, Papus, Waite, Ouspensky, Foli, Weston, Hall, Thierens), gathered on GitHub by the tarot_corpus and mahabrain projects, and cleaned editions of Book T, Case, Papus's trump chapters and Etteilla's key words from the recursive-tarot project on GitHub. Waite's 1909 Manual of Cartomancy chapter was read from the Internet Archive's scan and checked against the page pictures. Each book's page says more.</p>`};
 function bookView(rest){
   const m=rest.match(/^([a-z]+)(?:-(\d+))?$/),id=m&&m[1],b=id&&BK(id);
   if(!SHELF)return '<p>Loading the library…</p>';
@@ -921,7 +968,7 @@ ${b.gap?`<p class="small">${esc(b.gap)}</p>`:''}<p class="small"><b>Rights:</b> 
 let talk=LS.get('sw.talk',{chat:[],at:''});
 function saveTalk(){talk.at=new Date().toISOString();LS.set('sw.talk',talk);if(col)col.doc('talk').set({kind:'talk',id:'talk',at:talk.at,chat:talk.chat.slice(-60),hist:talk.hist||null}).catch(()=>{})}
 V.talk=()=>{
-  const head=`<h2>Talk</h2><p class="small">Ask about any card, tarot history, symbols, spreads, Pamela Colman Smith or your own readings. Smithw4ite knows your journal and what the library's old books say about every card.</p>`;
+  const head=`<h2>Talk</h2><p class="small">Ask about any card, tarot history, symbols, spreads, Pamela Colman Smith or your own readings. Smithwaite knows your journal and what the library's old books say about every card.</p>`;
   if(aiState==='unknown')return head+'<p>Connecting…</p>';
   if(aiState==='off')return head+'<p>The conversation needs Claude, which isn\'t reachable from here right now. Open the app on claude.ai while signed in to try again.</p>';
   return head+(talk.chat.length?'':`<p><b>Try asking:</b></p><div class="btns">${['Help me shape a question for a reading','What\'s the story behind the Fool?','How do I read reversed cards?','Which cards keep coming up for me?','What do the pillars on the High Priestess mean?'].map(x=>`<button class="btn" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div>`)+
@@ -968,7 +1015,7 @@ ${G.map(([k,t,s])=>{const list=CARDS.filter(c=>k==='m'?c.major:c.suit===k),open=
 <p class="small muted">✓ lesson done · … started · purple frame: your next lesson · “pulled” counts your daily pulls of that card.</p>`;
 };
 function meaningBox(c,L,named){const prev=L&&L.earlier&&L.earlier[0];
-  return `<div class="box" style="margin-top:12px"><label for="lnote"><b>Your meaning of ${named?esc(c.name):'this card'}</b></label><p class="small muted" style="margin:2px 0">A sentence or two in your own words. ${L&&L.mode==='written'?'':'Smithw4ite asks for it at the end, but you can write it whenever you\'re ready.'}</p>${prev?`<p class="small">Last time (${esc(dloc(prev.doneAt))}): ${esc(prev.note)}</p>`:''}<textarea id="lnote" style="min-height:70px">${esc(L&&L.note||'')}</textarea><div class="btns"><button class="btn pri" data-lsave>Save this lesson</button></div><p class="small" id="lmsg"></p></div>`}
+  return `<div class="box" style="margin-top:12px"><label for="lnote"><b>Your meaning of ${named?esc(c.name):'this card'}</b></label><p class="small muted" style="margin:2px 0">A sentence or two in your own words. ${L&&L.mode==='written'?'':'Smithwaite asks for it at the end, but you can write it whenever you\'re ready.'}</p>${prev?`<p class="small">Last time (${esc(dloc(prev.doneAt))}): ${esc(prev.note)}</p>`:''}<textarea id="lnote" style="min-height:70px">${esc(L&&L.note||'')}</textarea><div class="btns"><button class="btn pri" data-lsave>Save this lesson</button></div><p class="small" id="lmsg"></p></div>`}
 function lessonHead(c,L,hide){
   const [pv,nx]=nbrs(c),part=L&&L.part?L.part:0;
   return `<div class="cardpane" id="cpane"><button class="thumb${hide?' hidename':''}" data-lb="${c.id}" data-lbhide="${hide?1:''}" aria-label="Open the card full size"><img src="img/s/${c.id}.jpg" alt=""></button><div><p class="step" id="lpart">${part?`Part ${part} of 5: ${LPARTS[part-1].t}`:'A lesson in five parts'}</p><h2>${hide?'Your card':esc(c.name)}</h2>
@@ -978,7 +1025,7 @@ ${hide?`<p class="small muted" style="margin:4px 0">Its name is covered so you l
 function lessonWritten(c,L,mine,hide){
   const a=(L&&L.answers)||['','','',''],[pv,nx]=nbrs(c),q=Q(c.id);
   const ta=i=>`<label for="la${i}" class="small"><b>Your answer</b></label><textarea id="la${i}" data-la="${i}">${esc(a[i]||'')}</textarea>`;
-  const head=`<div class="sec">${hide?`<div class="art hidename">${art(c,70)}</div>`:artBox(c,70)}<div><p class="step">A lesson in five parts, written</p><h2>${hide?'Your card':esc(c.name)}</h2><p class="small muted"><a href="#study-${c.id}">See it full size</a>${aiState!=='off'?` · <a href="#lesson-${c.id}" data-lmode="chat">Talk it through with Smithw4ite instead</a>`:''}</p></div></div>`;
+  const head=`<div class="sec">${hide?`<div class="art hidename">${art(c,70)}</div>`:artBox(c,70)}<div><p class="step">A lesson in five parts, written</p><h2>${hide?'Your card':esc(c.name)}</h2><p class="small muted"><a href="#study-${c.id}">See it full size</a>${aiState!=='off'?` · <a href="#lesson-${c.id}" data-lmode="chat">Talk it through with Smithwaite instead</a>`:''}</p></div></div>`;
   const p1=`<h3>1. Look again</h3>${mine.length?`<p>Here's what you wrote when you pulled it.</p>${mine.slice(0,3).map(rrow).join('')}<p>Look at the card again. What do you see now that you didn't see then, and has your sense of it changed?</p>`:`<p>You haven't pulled this card yet.${hide?' Its name is covered for now.':''} What's happening in the picture, and how does it strike you?</p>`}${ta(0)}`;
   if(hide)return head+p1+`<div class="btns"><button class="btn pri" data-lname>Show the name and the rest of the lesson</button></div>`;
   const nbTxt=c.n===0&&c.major?`The Fool sets out on the journey, and comes round again after the World, where the journey ends. What changes from the World to the Fool, and from the Fool to the Magician, the first step?`:c.n===21&&c.major?`The World ends the journey that Judgement leads into, and after it the Fool sets out again. What changes from Judgement to the World, and from the World back to the Fool?`:c.major?`On the Fool's journey, ${pv.name} comes before this card and ${nx.name} comes after it. What changes from the one before to this one, and from this one to the next? What step of the journey is this?`:`In the suit of ${SUITS[c.suit].name}, ${[pv&&pv.name+' comes before it',nx&&nx.name+' comes after it'].filter(Boolean).join(' and ')}. What changes from one to the next, and ${c.n<=10?'what does this number add to the suit?':'how does this figure handle the suit compared with the court card beside it?'}`;
@@ -992,14 +1039,14 @@ function lessonDoneView(c,L){const nx=nextLesson();
   return `<div class="sec">${artBox(c,84)}<div><p class="step">Lesson done</p><h2>${esc(c.name)}</h2><p class="small muted">${esc(dloc(L.doneAt))}</p></div></div>
 <div class="box"><b>Your meaning</b><p style="margin:6px 0 0">${esc(L.note)}</p></div>
 ${(L.earlier||[]).length?`<h3>Earlier lessons</h3>${L.earlier.map(e=>`<p class="small"><b>${esc(dloc(e.doneAt))}:</b> ${esc(e.note)}</p>`).join('')}`:''}
-${L.chat&&L.chat.length?`<details class="lib"><summary>The lesson conversation</summary>${L.chat.map(m=>`<p class="small"><b>${m.role==='user'?'You':'Smithw4ite'}:</b> ${esc(m.role==='user'?m.content:clean(m.content))}</p>`).join('')}</details>`:''}
+${L.chat&&L.chat.length?`<details class="lib"><summary>The lesson conversation</summary>${L.chat.map(m=>`<p class="small"><b>${m.role==='user'?'You':'Smithwaite'}:</b> ${esc(m.role==='user'?m.content:clean(m.content))}</p>`).join('')}</details>`:''}
 ${(L.answers||[]).some(x=>x&&x.trim())?`<details class="lib"><summary>Your written answers</summary>${L.answers.map((x,i)=>x&&x.trim()?`<p class="small"><b>${LPARTS[i].t}:</b> ${esc(x)}</p>`:'').join('')}</details>`:''}
-<p class="small">Your meaning now shows on the <a href="#card-${c.id}">card's page</a>, and Smithw4ite brings it up the next time you pull this card.</p>
+<p class="small">Your meaning now shows on the <a href="#card-${c.id}">card's page</a>, and Smithwaite brings it up the next time you pull this card.</p>
 <div class="btns">${nx&&nx.id!==c.id?`<a class="btn pri" href="#lesson-${nx.id}" style="display:inline-flex;align-items:center;text-decoration:none">Next lesson: ${esc(nx.name)}</a>`:''}<button class="btn" data-lagain>Do this lesson again</button></div>`}
 function lessonView(id){
   const c=BY[id];if(!c)return V.lessons();
   const L=LESS[id],mine=pulledOf(id),hide=!mine.length&&!(L&&(L.named||L.doneAt||(L.earlier&&L.earlier.length)));
-  const top=`<p class="small"><a href="#lessons">&laquo; All lessons</a></p>`;
+  const top=`<p class="small"><a href="#lessons">&laquo; All lessons</a></p>`+(!lessonDone(id)&&lessGoing(c)?rsBar('ls'):'');
   if(L&&lessonDone(id))return top+lessonDoneView(c,L);
   if(aiState==='off'||(L&&L.mode==='written'))return top+lessonWritten(c,L,mine,hide);
   const head=lessonHead(c,L,hide);
@@ -1017,7 +1064,7 @@ function lessonRules(L){
   const past=mine.slice(0,6).map(r=>{const own=(r.chat||[]).filter(m=>m.role==='user').map(m=>m.content).join(' / '),ans=(r.answers||[]).filter(Boolean).join(' / '),words=ans||own;return `- ${r.date}${r.reversed?' (reversed)':''}${r.question?`, question: ${r.question.slice(0,160)}`:''}${words?`\n  their own words during the pull: ${words.slice(0,700)}`:''}${r.summary?`\n  their answer: ${r.summary.slice(0,240)}`:''}${r.followup?`\n  follow-up: ${r.followup.slice(0,160)}`:''}${r.back?`\n  looking back: ${r.back.slice(0,200)}`:''}`}).join('\n');
   const nb=[['Before it',pv],['After it',nx]].filter(p=>p[1]).map(([l,x])=>{const w=LIB&&LIB[x.id],pr=pulledOf(x.id).length;return `- ${l}: ${x.name} (${struct(x)})${w?`\n  Waite's description of the picture: ${w.d.slice(0,500)}`:''}${pr?`\n  they have pulled it ${pr} time${pr>1?'s':''}`:''}${lessonDone(x.id)?`\n  their own meaning of it, from an earlier lesson: ${LESS[x.id].note}`:''}`}).join('\n');
   const earlier=(L.earlier||[]).map(e=>`- ${dloc(e.doneAt)}: ${e.note}`).join('\n');
-  return `You are Smithw4ite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. You help the person learn the deck for themselves. You are a teacher, not a fortune teller: you guide with questions instead of telling them what a card means. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
+  return `You are Smithwaite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. You help the person learn the deck for themselves. You are a teacher, not a fortune teller: you guide with questions instead of telling them what a card means. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
 
 This is a lesson on one card, from the app's Lessons page: a path through the deck, the Major Arcana first as the Fool's journey, then each suit from Ace to Ten and then the court cards. A lesson is not a daily pull. They already know the six-step pull method, so don't walk them through describing the scene, a first impression and a second reading again. Build on what they have already written and go deeper.
 
@@ -1063,7 +1110,7 @@ ${window.SW_NATIVE&&!SW_NATIVE.web?remBlock():''}
 ${window.SW_SPEAK?voiceBlock():''}
 ${window.SW_LISTEN&&window.SW_SPEAK?talkBlock():''}
 <h3>Move your journal</h3>
-<p>A backup holds everything: your readings and spreads, lessons, your talk with Smithw4ite and your own spread layouts. Bring it into Smithw4ite on another device, like your phone, to carry on there. Nothing already there is lost.</p>
+<p>A backup holds everything: your readings and spreads, lessons, your talk with Smithwaite and your own spread layouts. Bring it into Smithwaite on another device, like your phone, to carry on there. Nothing already there is lost.</p>
 <div class="btns"><button class="btn" data-exp>Save a backup file</button><button class="btn" data-expcopy>Copy the backup</button></div>
 <p><label for="impfile">Bring in a backup file</label><br><input type="file" id="impfile" accept=".json,application/json,text/plain"></p>
 <p><label for="imptxt">Or paste a backup you copied</label><textarea id="imptxt" rows="3"></textarea></p>
@@ -1074,7 +1121,7 @@ function remBlock(){const r=LS.get('sw.remind',{on:false,time:'09:00'});return `
 <p><label for="remtime">At</label> <input type="time" id="remtime" value="${esc(r.time)}"></p>
 <p class="small" id="remmsg" role="status">${r.on?'On, every day at '+niceTime(r.time)+'.':''}</p>`}
 /* Read aloud */
-const VOICES=[['','Smithw4ite\'s usual voice (Sulafat, warm)'],['Vindemiatrix','Vindemiatrix, gentle'],['Achernar','Achernar, soft'],['Aoede','Aoede, breezy'],['Achird','Achird, friendly'],['Despina','Despina, smooth'],['Algieba','Algieba, smooth'],['Callirrhoe','Callirrhoe, easy-going'],['Umbriel','Umbriel, easy-going'],['Leda','Leda, youthful'],['Gacrux','Gacrux, mature'],['Sadaltager','Sadaltager, knowledgeable'],['Kore','Kore, firm'],['Charon','Charon, informative'],['Puck','Puck, upbeat']];
+const VOICES=[['','Smithwaite\'s usual voice (Sulafat, warm)'],['Vindemiatrix','Vindemiatrix, gentle'],['Achernar','Achernar, soft'],['Aoede','Aoede, breezy'],['Achird','Achird, friendly'],['Despina','Despina, smooth'],['Algieba','Algieba, smooth'],['Callirrhoe','Callirrhoe, easy-going'],['Umbriel','Umbriel, easy-going'],['Leda','Leda, youthful'],['Gacrux','Gacrux, mature'],['Sadaltager','Sadaltager, knowledgeable'],['Kore','Kore, firm'],['Charon','Charon, informative'],['Puck','Puck, upbeat']];
 function voiceBlock(){const v=LS.get('sw.voice','');return `<h3>Read-aloud voice</h3>
 <p>The voice that reads an answer when you tap it and choose Read aloud.</p>
 <p><label for="voicesel">Voice</label> <select id="voicesel">${VOICES.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('')}</select></p>
@@ -1131,9 +1178,9 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||!(t.id==='r
   let res='none';try{res=window.SW_NATIVE?await SW_NATIVE.setReminder(on,time):'none'}catch(x){res='fail'}
   LS.set('sw.remind',{on:res==='on',time});
   if(res==='denied'&&cb)cb.checked=false;
-  if(m)m.textContent=res==='on'?`On. Smithw4ite will remind you every day at ${niceTime(time)}.`:res==='off'?'Off.':res==='denied'?'Your phone didn\'t allow notifications. You can allow them for Smithw4ite in your phone\'s settings, then turn this on again.':res==='none'?'Reminders work in the phone app.':'The reminder couldn\'t be set. Try again.';
+  if(m)m.textContent=res==='on'?`On. Smithwaite will remind you every day at ${niceTime(time)}.`:res==='off'?'Off.':res==='denied'?'Your phone didn\'t allow notifications. You can allow them for Smithwaite in your phone\'s settings, then turn this on again.':res==='none'?'Reminders work in the phone app.':'The reminder couldn\'t be set. Try again.';
 });
-function backupData(){const cp=x=>JSON.parse(JSON.stringify(x));return {app:'Smithw4ite',kind:'backup',v:1,at:new Date().toISOString(),readings:cp(readings),lessons:cp(LESS),talk:cp(talk),myspreads:cp(MYSP),prefs:prefs()}}
+function backupData(){const cp=x=>JSON.parse(JSON.stringify(x));return {app:'Smithwaite',kind:'backup',v:1,at:new Date().toISOString(),readings:cp(readings),lessons:cp(LESS),talk:cp(talk),myspreads:cp(MYSP),prefs:prefs()}}
 async function importBackup(b){
   const n={r:0,l:0,s:0,t:false},newer=(a,o)=>!o||(a.at||'')>(o.at||'');
   const have=new Map(readings.map(r=>[r.id,r]));
@@ -1160,7 +1207,7 @@ const memSame=(id,skip,n)=>pulledOf(id).filter(r=>r!==skip&&(!skip||r.id!==skip.
 const memLessons=ids=>ids.filter((id,i)=>ids.indexOf(id)===i&&lessonDone(id)).slice(0,10).map(id=>`- ${BY[id].name} (${dloc(LESS[id].doneAt)}): ${LESS[id].note.slice(0,400)}`).join('\n');
 function rules(d){
   const c=BY[d.cardId],recent=readings.filter(r=>r!==d&&(!d.id||r.id!==d.id)).slice(0,10).map(memLine).join('\n'),same=memSame(c.id,d,5),ownMeaning=memLessons([c.id]);
-  return `You are Smithw4ite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. Your aim is to help the person learn the deck for themselves. You are a teacher, not a fortune teller: you guide with questions instead of telling them what the card means. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
+  return `You are Smithwaite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. Your aim is to help the person learn the deck for themselves. You are a teacher, not a fortune teller: you guide with questions instead of telling them what the card means. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
 
 Today's daily pull
 - Card: ${c.name}${d.reversed?' (reversed)':''}
@@ -1197,7 +1244,7 @@ Format
 - After step 6, give a two-sentence recap in their own words and suggest they write ${d.question?'their one-sentence answer to their question':'their reading in a line'} to save it, plus anything new as a follow-up, then stop asking questions.
 - Never claim to predict the future with certainty. If they raise a health, legal or money decision, they can use the cards for reflection, but suggest a qualified person for the decision itself.`;
 }
-const BOOKS=`The app's library holds the full text of these public domain books, and the person can read them on the Library page: Etteilla's key words for the 78 cards (1791, French with an English translation); S. L. MacGregor Mathers, The Tarot (1888); Papus, The Tarot of the Bohemians (English 1892); A. E. Waite, The Pictorial Key to the Tarot (1911); the Golden Dawn's Book T (as published in The Equinox, 1912); P. D. Ouspensky, The Symbolism of the Tarot (1913); P. R. S. Foli, Fortune-Telling by Cards (1915, its two tarot chapters); Paul Foster Case, An Introduction to the Study of the Tarot (1920); Jessie L. Weston, From Ritual to Romance (1920, its chapter on the Grail symbols and the tarot suits); Manly P. Hall, The Secret Teachings of All Ages (1928, its chapter An Analysis of Tarot Cards); A. E. Thierens, General Book of the Tarot (1930). You are shown their passages only for the cards in this conversation. Quote only from passages you are shown; when you draw on anything else from these books, say you're recalling it, not quoting it. Never invent a quotation.`;
+const BOOKS=`The app's library holds the full text of these public domain books, and the person can read them on the Library page: Etteilla's key words for the 78 cards (1791, French with an English translation); S. L. MacGregor Mathers, The Tarot (1888); Papus, The Tarot of the Bohemians (English 1892); A. E. Waite writing as Grand Orient, A Manual of Cartomancy (1909, only its tarot chapter The Book of the Secret Word, which reads the 22 trumps in three worlds: worldly matters, religious life and the soul's progress); A. E. Waite, The Pictorial Key to the Tarot (1911); the Golden Dawn's Book T (as published in The Equinox, 1912); P. D. Ouspensky, The Symbolism of the Tarot (1913); P. R. S. Foli, Fortune-Telling by Cards (1915, its two tarot chapters); Paul Foster Case, An Introduction to the Study of the Tarot (1920); Jessie L. Weston, From Ritual to Romance (1920, its chapter on the Grail symbols and the tarot suits); Manly P. Hall, The Secret Teachings of All Ages (1928, its chapter An Analysis of Tarot Cards); A. E. Thierens, General Book of the Tarot (1930). You are shown their passages only for the cards in this conversation. Quote only from passages you are shown; when you draw on anything else from these books, say you're recalling it, not quoting it. Never invent a quotation.`;
 function talkRules(){
   const ids=[];
   for(const m of talk.chat.slice(-10).reverse())for(const id of mentioned(m.content))if(!ids.includes(id))ids.push(id);
@@ -1209,7 +1256,7 @@ function talkRules(){
   const recent=readings.slice(0,25).map(memLine).join('\n');
   const hs=talk.hist&&Array.isArray(talk.hist.ids)?talk.hist.ids.map(id=>readings.find(r=>r.id===id)).filter(Boolean):[];
   const histTxt=hs.length?hs.slice().reverse().map(r=>`- ${r.date}: ${rName(r)}${r.mood?`, mood: ${r.mood}`:''}${r.qfirst&&r.qfirst!==r.question?`\n  first draft of the question: ${r.qfirst.slice(0,160)}`:''}${r.question?`\n  question: ${r.question.slice(0,200)}`:''}${r.summary?`\n  their answer: ${r.summary.slice(0,240)}`:''}${r.followup?`\n  follow-up: ${r.followup.slice(0,160)}`:''}${r.back?`\n  looking back${r.backAt?` (${r.backAt.slice(0,10)})`:''}: ${r.back.slice(0,240)}`:''}`).join('\n'):'';
-  return `You are Smithw4ite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. You help the person learn the deck for themselves. You are a teacher, not a fortune teller. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
+  return `You are Smithwaite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. You help the person learn the deck for themselves. You are a teacher, not a fortune teller. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
 
 This is the app's Talk page: an open conversation, not a guided reading. They may ask about any card, symbols, tarot history, spreads, Pamela Colman Smith, or their own readings.
 
@@ -1243,8 +1290,8 @@ const PICRULES=`
 
 Showing card pictures
 - The app can show the person any card of the 1909 deck inside your reply. To show one, write "card:" and its full name in square brackets on a line of its own, like [card: The Tower] or [card: Three of Cups]. Add ", reversed" inside the brackets to show it upside down. The app turns the tag into the card's picture, which they can tap to see full size.
-- Show a card when you bring up one that isn't already in front of them and seeing it would help, or when they ask to see one. At most 3 in a reply. Don't show the card they're working with right now; it's already on screen. While a card's name is still hidden from them in a lesson, don't show any card. Use the tag only for cards of the deck.
-- A [card: ...] line in your own earlier replies is a picture you already showed them. Don't show it again, and don't describe its picture in later replies unless they ask about it.`;
+- Show a card when you bring up one that isn't already in front of them and seeing it would help, or when they ask to see one. At most 3 in a reply. Don't show the card they're working with right now unless they ask; it's already on screen. While a card's name is still hidden from them in a lesson, don't show any card. Use the tag only for cards of the deck.
+- A [card: ...] line in your own earlier replies is a picture you already showed them. Don't show it again on your own, and don't describe its picture again unless they ask about it. If they ask to see a card again, any card, any number of times, show it again with the tag; there is no limit on that.`;
 const PICTAG=/\[card:\s*([^\]\n]{2,60})\]/gi;
 function picBtn(raw){const rev=/,\s*reversed\s*$/i.test(raw),nm=raw.replace(/,\s*reversed\s*$/i,''),id=mentioned(nm)[0];if(!id)return null;const c=BY[id];
   return `<button type="button" class="chatpic${rev?' flip':''}" data-lb="${id}" data-lbflip="${rev?1:''}" aria-label="Open ${esc(c.name)} full size"><img src="img/s/${id}.jpg" alt="" loading="lazy"><span>${esc(c.name)}${rev?' (reversed)':''}</span></button>`}
@@ -1268,7 +1315,7 @@ function lastPicTurn(turns){for(let i=turns.length-1;i>0;i--){const x=turns[i];i
 let ctl=null,busy=false;
 function bubble(role,text){
   const el=document.createElement('div');el.className='msg '+(role==='user'?'me':'ai');
-  if(role!=='user'){const b=document.createElement('b');b.textContent='Smithw4ite';el.append(b);const s=document.createElement('span');msgFill(s,text);el.append(s)}
+  if(role!=='user'){const b=document.createElement('b');b.textContent='Smithwaite';el.append(b);const s=document.createElement('span');msgFill(s,text);el.append(s)}
   else el.textContent=text==='(photo)'?'':text;
   $('#chat').append(el);return el;
 }
@@ -1277,7 +1324,7 @@ function stepFrom(text){if(current()!=='pull'||shaping())return;const m=[...Stri
 const shaping=()=>current()==='pull'&&draft&&draft.step===0&&draft.shaping;
 const chatState=()=>current().startsWith('lesson-')?curLesson():current()==='talk'?talk:shaping()?shapeOf(draft):draft;
 function renderChat(){const box=$('#chat'),S=chatState();if(!box||!S)return;box.textContent='';for(const m of S.chat){const el=bubble(m.role,m.role==='user'?m.content:clean(m.content));if(m.pics&&m.pics.length)el.insertAdjacentHTML('afterbegin',pHtml(m.pics))}}
-const ERR={not_granted:'off',sampling_disabled:'off',not_declared:'off',capability_disabled:'off',capability_removed:'off',rate_limited:'You\'ve reached a usage limit for now. Try again a bit later, or switch to the written questions.',session_expired:'Please sign in to Claude again, then send your message again.',refused:'Claude didn\'t answer that one. Try saying it another way.',empty_completion:'No answer came back. Try sending it again in other words.',daily_limit:'You\'ve had today\'s conversations. They come back tomorrow, and the written questions still work now.',offline:'Smithw4ite couldn\'t reach the internet. Check your connection and send it again.',server_busy:'Smithw4ite is very busy today. Try again tomorrow, or use the written questions.'};
+const ERR={not_granted:'off',sampling_disabled:'off',not_declared:'off',capability_disabled:'off',capability_removed:'off',rate_limited:'You\'ve reached a usage limit for now. Try again a bit later, or switch to the written questions.',session_expired:'Please sign in to Claude again, then send your message again.',refused:'Claude didn\'t answer that one. Try saying it another way.',empty_completion:'No answer came back. Try sending it again in other words.',daily_limit:'You\'ve had today\'s conversations. They come back tomorrow, and the written questions still work now.',offline:'Smithwaite couldn\'t reach the internet. Check your connection and send it again.',server_busy:'Smithwaite is very busy today. Try again tomorrow, or use the written questions.'};
 async function ask(){
   if(busy||!ai)return;
   const les=curLesson();if(current().startsWith('lesson-')&&!les)return;
@@ -1375,11 +1422,14 @@ document.addEventListener('click',e=>{
   if('lsave' in ds){const id=lessonRoute();if(!id)return;const n=$('#lnote'),v=n?n.value.trim():'';if(!v){$('#lmsg').textContent='Write your meaning first. A sentence or two is enough.';if(n)n.focus();return}const L=LESS[id]||newLesson(id);L.note=v;L.doneAt=new Date().toISOString();L.part=5;L.named=true;clearTimeout(lessT);t.disabled=true;saveLesson(L);paint();window.scrollTo(0,0);return}
   if('lagain' in ds){const L=curLesson();if(!L)return;if((L.note||'').trim())L.earlier=[{note:L.note,doneAt:L.doneAt||L.at}].concat(L.earlier||[]).slice(0,10);Object.assign(L,{chat:[],part:0,answers:['','','',''],note:'',doneAt:'',started:false,startedAt:new Date().toISOString()});saveLesson(L);paint();window.scrollTo(0,0);return}
   if('new' in ds){draft=newDraft(ds.new);if(ds.new==='app')drawFor(draft);keepDraft();if(current()==='pull'){e.preventDefault();go()}return}
-  if(ds.go){const dir=Number(ds.go),chat=draft.mode!=='steps'&&aiState!=='off';let n=draft.step+dir;
-    if(chat&&draft.step===2&&dir>0)n=STEPS.length+2;
-    if(chat&&draft.step===STEPS.length+2&&dir<0)n=2;
-    draft.step=Math.max(0,n);keepDraft();go();return}
-  if(ds.mode){e.preventDefault();draft.mode=ds.mode;keepDraft();paint();return}
+  if(ds.go){pullGo(Number(ds.go));return}
+  if(ds.rs){if(ds.rs==='ask'){rsAsk=ds.rsk||''}else if(ds.rs==='no'){rsAsk=''}else{const k=ds.rsk;rsAsk='';if(busy&&ctl)ctl.abort();closeLB();
+      if(k==='sp'&&spd){spNew(spd.type,spd.ownId);paint();window.scrollTo(0,0);return}
+      if(k==='ls'){const L=curLesson();if(L){Object.assign(L,{chat:[],part:0,answers:['','','',''],note:'',doneAt:'',started:false,startedAt:new Date().toISOString()});saveLesson(L)}paint();window.scrollTo(0,0);return}
+      if(k==='qs'&&draft){draft.shape=newShape({question:''});draft.question='';keepDraft();paint();window.scrollTo(0,0);return}}
+    paint();const b=$('#rsbox');if(b)b.scrollIntoView({block:'nearest'});return}
+  if(ds.pullreset){if(ds.pullreset==='ask')pullAsk=true;else if(ds.pullreset==='no')pullAsk=false;else{pullAsk=false;closeLB();draft=newDraft('deck');keepDraft();go();return}paint();const b=$('#pullreset');if(b)b.scrollIntoView({block:'nearest'});return}
+  if(ds.mode){e.preventDefault();draft.mode=ds.mode;if(ds.mode!=='steps'&&draft.step>2&&draft.step<STEPS.length+1)draft.step=2;keepDraft();paint();return}
   if(ds.shape){shapeOf(draft);draft.shaping=ds.shape==='1';keepDraft();paint();return}
   if(ds.qmode){e.preventDefault();shapeOf(draft).mode=ds.qmode;keepDraft();paint();return}
   if('qstart' in ds){const S=shapeOf(draft);if(!S.first.trim()){$('#chatmsg').textContent='Write your first draft first, however it sounds.';$('#qf').focus();return}S.started=true;S.mode='chat';if(!draft.question.trim()){draft.question=S.first.trim()}keepDraft();paint();ask();return}
@@ -1391,9 +1441,10 @@ document.addEventListener('click',e=>{
     if(v){const pm=ds.ask?null:takePics();S.chat.push(pm?{role:'user',content:v,pics:pm}:{role:'user',content:v});{const LL=curLesson();LL?saveLesson(LL):talking?saveTalk():keepDraft()}{const ub=bubble('user',v);if(pm)ub.insertAdjacentHTML('afterbegin',pHtml(pm))}if(box)box.value='';ask()}
     else if(S.chat.length&&S.chat[S.chat.length-1].role==='user')ask();
     return}
-  if('newtalk' in ds){if(ctl)ctl.abort();talk={chat:[],at:''};saveTalk();paint();return}
+  if('newtalk' in ds){if(ctl)ctl.abort();archiveTalk();talk={chat:[],at:''};saveTalk();paint();return}
   if(ds.z){zoom=ds.z;paint();return}
   if('search' in ds){doSearch();return}
+  if('back' in ds&&current()==='pull'&&draft&&(draft.step>0||draft.shaping)){if(draft.step===0){draft.shaping=false;keepDraft();paint()}else pullGo(-1);return}
   if('back' in ds){const h=current();let tg;do{tg=hist.pop()}while(tg===h&&hist.length);if(!tg||tg===h)tg='home';if(tg===h)return;backing=true;location.hash=tg;return}
   if(ds.pg){e.preventDefault();openPG(ds.pg);return}
   if(ds.lb){openLB(ds.lb,!!ds.lbflip);lb.classList.toggle('hidename',!!ds.lbhide);return}
@@ -1422,29 +1473,31 @@ document.addEventListener('click',e=>{
   if(ds.kw){$('#kw').innerHTML=`<div class="box"><b>Common keywords in the Waite tradition</b><br>${esc(BY[ds.kw].kw)}</div>`;return}
   if(ds.pref){const p=prefs();p[ds.pref]=t.checked;LS.set('sw.prefs',p);return}
   if(ds.del){const w=t.parentElement;w.innerHTML=`<span>Delete this entry for good?</span><button class="btn" data-delyes="${esc(ds.del)}">Delete</button><button class="btn" data-delno>Keep it</button>`;return}
+  if(ds.tkdel){const w=t.parentElement;w.innerHTML=`<span>Delete this conversation for good?</span><button class="btn" data-tkdelyes="${esc(ds.tkdel)}">Delete</button><button class="btn" data-delno>Keep it</button>`;return}
+  if(ds.tkdelyes){const id=ds.tkdelyes;talks=talks.filter(x=>x.id!==id);keepTalks();if(col)col.doc(id).delete().catch(()=>{});paint();return}
   if('delno' in ds){paint();return}
   if(ds.delyes){delReading(ds.delyes).then(paint);return}
-  if('exp' in ds){const txt=JSON.stringify(backupData()),name='smithw4ite-backup-'+today()+'.json',m=$('#impmsg');
+  if('exp' in ds){const txt=JSON.stringify(backupData()),name='smithwaite-backup-'+today()+'.json',m=$('#impmsg');
     if(window.SW_NATIVE&&SW_NATIVE.saveFile){SW_NATIVE.saveFile(name,txt).then(r=>{if(m)m.textContent=r||'Saved.'},()=>{if(m)m.textContent='The file couldn\'t be saved. Copy the backup instead.'});return}
     (async()=>{let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(x){}
       if(!dl){if(m)m.textContent='This page can\'t save a file here. Copy the backup instead.';return}
       try{await dl.save({filename:name,data:txt});if(m)m.textContent='Saved. Look for '+name+' in your downloads.'}
       catch(x){const c=x&&x.code;if(m)m.textContent=c==='declined'?'Not saved.':c==='rate_limited'?'A save is already waiting. Answer it first, then try again.':'The file couldn\'t be saved here. Copy the backup instead.'}})();
     return}
-  if('expcopy' in ds){const m=$('#impmsg');navigator.clipboard.writeText(JSON.stringify(backupData())).then(()=>{if(m)m.textContent='Copied. Paste it into Smithw4ite on your other device, under Settings.'},()=>{if(m)m.textContent='Copying wasn\'t allowed here. Save a backup file instead.'});return}
+  if('expcopy' in ds){const m=$('#impmsg');navigator.clipboard.writeText(JSON.stringify(backupData())).then(()=>{if(m)m.textContent='Copied. Paste it into Smithwaite on your other device, under Settings.'},()=>{if(m)m.textContent='Copying wasn\'t allowed here. Save a backup file instead.'});return}
   if('imp' in ds){const m=$('#impmsg'),f=$('#impfile'),tx=$('#imptxt');
     (async()=>{let raw=tx&&tx.value.trim();try{if(!raw&&f&&f.files&&f.files[0])raw=(await f.files[0].text()).trim()}catch(x){}
       if(!raw){m.textContent='Choose a backup file or paste a backup first.';return}
       let b;try{b=JSON.parse(raw)}catch(x){b=null}
       if(Array.isArray(b))b={readings:b};
-      if(!b||typeof b!=='object'||!(b.readings||b.lessons||b.talk||b.myspreads)){m.textContent='That doesn\'t look like a Smithw4ite backup.';return}
+      if(!b||typeof b!=='object'||!(b.readings||b.lessons||b.talk||b.myspreads)){m.textContent='That doesn\'t look like a Smithwaite backup.';return}
       m.textContent='Bringing it in…';
-      try{const n=await importBackup(b);const parts=[];if(n.r)parts.push(n.r+(n.r>1?' readings':' reading'));if(n.l)parts.push(n.l+(n.l>1?' lessons':' lesson'));if(n.s)parts.push(n.s+(n.s>1?' spread layouts':' spread layout'));if(n.t)parts.push('your talk with Smithw4ite');
+      try{const n=await importBackup(b);const parts=[];if(n.r)parts.push(n.r+(n.r>1?' readings':' reading'));if(n.l)parts.push(n.l+(n.l>1?' lessons':' lesson'));if(n.s)parts.push(n.s+(n.s>1?' spread layouts':' spread layout'));if(n.t)parts.push('your talk with Smithwaite');
         paint();const mm=$('#impmsg');if(mm)mm.textContent=parts.length?'Done. Brought in '+parts.join(', ')+'.':'Done. Everything in the backup was already here.'}
       catch(x){m.textContent='Something went wrong partway. Try again; nothing already here is lost.'}})();
     return}
   if('copy' in ds){
-    const txt=JSON.stringify(readings.map(r=>({...r,card:BY[r.cardId]?.name})),null,2);
+    const txt=JSON.stringify(readings.map(r=>({...r,card:BY[r.cardId]?.name})).concat(talks.map(({up,...x})=>x)),null,2);
     const m=$('#cmsg');
     navigator.clipboard.writeText(txt).then(()=>{if(m)m.textContent='Copied. Paste it into a note or file to keep a backup.'},()=>{if(m)m.textContent='Your browser didn\'t allow copying here.'});
     return;
@@ -1644,7 +1697,7 @@ function qBlock(){
 }
 function byBlock(){
   const s=spd;
-  return `<h3>How the cards come</h3><div class="btns" role="group" aria-label="How the cards come"><button class="btn" aria-pressed="${s.by==='app'}" data-spby="app">Smithw4ite draws them</button><button class="btn" aria-pressed="${s.by==='deck'}" data-spby="deck">I'll deal my own deck</button></div>
+  return `<h3>How the cards come</h3><div class="btns" role="group" aria-label="How the cards come"><button class="btn" aria-pressed="${s.by==='app'}" data-spby="app">Smithwaite draws them</button><button class="btn" aria-pressed="${s.by==='deck'}" data-spby="deck">I'll deal my own deck</button></div>
 <p class="small muted">${s.by==='app'?'The app shuffles and lays out the cards face down. Lay out your own deck the same way if you have it with you.':'Shuffle and lay out your own deck, then pick each card in the app as it lies.'}</p>`;
 }
 function sigBlock(required){
@@ -1656,8 +1709,8 @@ ${s.sigOpen?cardPicker('spsig',null,s.sig):''}`;
 }
 function chatBlock(focusLabel){
   const s=spd;if(aiState==='off')return '';
-  const msgs=s.chat.map((m,i)=>m.role==='user'?`<div class="msg me">${m.pics&&m.pics.length?pHtml(m.pics):''}${esc(meText(m))}</div>`:`<div class="msg ai"><b>Smithw4ite</b><span>${fillHtml(clean(m.content))}</span></div>`).join('');
-  return `<div class="talkcard"><div id="tbody"><div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="spchat" aria-live="polite">${msgs}</div></div>${s.chatOn?`<div class="chat-in"><label for="spm" class="small"><b>Your reply</b> <span class="muted">(Enter sends)</span></label><textarea id="spm" style="min-height:70px"></textarea></div><p class="small" id="spcmsg"></p><div class="btns"><button class="btn pri" data-spsend${spBusy?' disabled':''}>Send</button><button class="btn" data-spstop${spBusy?'':' hidden'}>Stop</button><button class="btn" data-spchat="${esc(focusLabel)}">Ask about this card</button></div>`:`<div class="btns"><button class="btn" data-spchat="${esc(focusLabel)}">Talk it over with Smithw4ite</button></div>`}</div></div>`;
+  const msgs=s.chat.map((m,i)=>m.role==='user'?`<div class="msg me">${m.pics&&m.pics.length?pHtml(m.pics):''}${esc(meText(m))}</div>`:`<div class="msg ai"><b>Smithwaite</b><span>${fillHtml(clean(m.content))}</span></div>`).join('');
+  return `<div class="talkcard"><div id="tbody"><div class="chatwrap"><div class="chatnav"><button type="button" class="btn" data-cbtop aria-label="Scroll the conversation to the top" disabled>&#9650;&#xFE0E;</button><button type="button" class="btn" data-cbbot aria-label="Scroll the conversation to the bottom" disabled>&#9660;&#xFE0E;</button></div><div class="chat" id="spchat" aria-live="polite">${msgs}</div></div>${s.chatOn?`<div class="chat-in"><label for="spm" class="small"><b>Your reply</b> <span class="muted">(Enter sends)</span></label><textarea id="spm" style="min-height:70px"></textarea></div><p class="small" id="spcmsg"></p><div class="btns"><button class="btn pri" data-spsend${spBusy?' disabled':''}>Send</button><button class="btn" data-spstop${spBusy?'':' hidden'}>Stop</button><button class="btn" data-spchat="${esc(focusLabel)}">Ask about this card</button></div>`:`<div class="btns"><button class="btn" data-spchat="${esc(focusLabel)}">Talk it over with Smithwaite</button></div>`}</div></div>`;
 }
 function guide(id,open){
   const q=Q(id),c=BY[id];if(!c)return '';
@@ -1671,14 +1724,17 @@ V.spreads=()=>{
   if(spSaved)return spSavedView();
   if(spB)return spBuildView();
   if(!spd||spList)return spListView();
-  const s=spd;
+  const s=spd,bar=spStarted(s)?rsBar('sp'):(rsAsk==='sp'?(rsAsk='',''):'');
+  return bar+spStageView(s);
+};
+function spStageView(s){
   if(s.type==='gm')return gmView();
   if(s.stage==='setup')return spSetupView();
   if(s.stage==='cards')return spCardsView();
   if(s.stage==='look')return spLookView();
   if(s.stage==='finish')return spFinishView();
   return spReadView();
-};
+}
 function spListView(){
   const s=spd;
   const own=MYSP.length?MYSP.map(d=>`<li><a href="#spreads" data-spnew="own" data-spown="${esc(d.id)}">${esc(d.name)}</a> <span class="small muted">(${d.pos.length} card${d.pos.length>1?'s':''}: ${esc(d.pos.map(p=>p.name).join(', '))})</span> <button class="btn small" data-spedit="${esc(d.id)}">Edit</button></li>`).join(''):'';
@@ -1872,8 +1928,8 @@ function spEntry(r,open){
   if(r.sp==='gm'){const g=r.gm||{};
     rows=`<dt>Significator and lens</dt><dd>${esc(BY[g.sig]?.name||'?')} · lens ${esc(BY[g.lens]?.name||'?')}${g.seated!=null?` · seated throne ${esc(THRNAME(g.seated))}`:''}</dd>`+(g.thrones||[]).map(T=>`<dt>${esc(THRNAME(T.t))}, from ${esc(sg(T.start))}</dt><dd>${[0,1,2,3].map(rw=>`${ROWN[rw]}: ${[0,1,2].map(cl=>{const p=rw*3+cl;return `${BY[T.cards[p]]?.name||'?'} (${sg(T.start+p)})${T.notes&&T.notes[p]?` “${T.notes[p]}”`:''}`}).join('; ')}`).map(esc).join('\n')}${T.tnote?`\n<b>This throne:</b> ${esc(T.tnote)}`:''}</dd>`).join('');
   }else rows=(r.cards||[]).map((x,i)=>`<dt>${i+1}. ${esc(x.pos)}: ${esc(BY[x.cardId]?.name||'?')}${x.reversed?' (reversed)':''}</dt><dd>${esc(x.note||'')}</dd>`).join('');
-  const chat=r.chat&&r.chat.length?`<dt>Conversation</dt><dd>${r.chat.map(m=>`<b>${m.role==='user'?'You':'Smithw4ite'}:</b> ${esc(m.content)}`).join('\n\n')}</dd>`:'';
-  return `<details class="entry"${open?' open':''}><summary><span class="spthumbs">${thumbs}</span><span><b>${esc(r.spName||'Spread')}</b><br><span class="small">${esc(nice(r.date))}${r.mood?' · '+esc(r.mood):''}${r.by==='app'?' · drawn by the app':''}</span></span></summary><div class="body"><dl>${r.qfirst&&r.qfirst!==r.question?`<dt>First draft of the question</dt><dd>${esc(r.qfirst)}</dd>`:''}${r.question?`<dt>Question</dt><dd>${esc(r.question)}</dd>`:''}${r.sig&&BY[r.sig]?`<dt>Significator</dt><dd>${esc(BY[r.sig].name)}</dd>`:''}${rows}${r.look?`<dt>${r.sp==='gm'?'How the thrones fit together':'After seeing the whole spread'}</dt><dd>${esc(r.look)}</dd>`:''}${chat}${r.summary?`<dt>${r.question?'My answer':'My reading'}</dt><dd>${esc(r.summary)}</dd>`:''}${r.followup?`<dt>Follow-up</dt><dd>${esc(r.followup)}</dd>`:''}${r.back?`<dt>Looking back${r.backAt?` <span class="small muted">(${esc(nice(r.backAt.slice(0,10)))})</span>`:''}</dt><dd>${esc(r.back)}</dd>`:''}</dl>${backBox(r)}
+  const chat=r.chat&&r.chat.length?`<dt>Conversation</dt><dd>${convo(r.chat)}</dd>`:'';
+  return `<details class="entry"${open?' open':''}><summary><span class="spthumbs">${thumbs}</span><span>${kindTag(r)}<br><b>${esc(r.spName||'Spread')}</b><br><span class="small">${esc(nice(r.date))}${r.mood?' · '+esc(r.mood):''}${r.by==='app'?' · drawn by the app':''}</span></span></summary><div class="body"><dl>${r.qfirst&&r.qfirst!==r.question?`<dt>First draft of the question</dt><dd>${esc(r.qfirst)}</dd>`:''}${r.question?`<dt>Question</dt><dd>${esc(r.question)}</dd>`:''}${r.sig&&BY[r.sig]?`<dt>Significator</dt><dd>${esc(BY[r.sig].name)}</dd>`:''}${rows}${r.look?`<dt>${r.sp==='gm'?'How the thrones fit together':'After seeing the whole spread'}</dt><dd>${esc(r.look)}</dd>`:''}${chat}${r.summary?`<dt>${r.question?'My answer':'My reading'}</dt><dd>${esc(r.summary)}</dd>`:''}${r.followup?`<dt>Follow-up</dt><dd>${esc(r.followup)}</dd>`:''}${r.back?`<dt>Looking back${r.backAt?` <span class="small muted">(${esc(nice(r.backAt.slice(0,10)))})</span>`:''}</dt><dd>${esc(r.back)}</dd>`:''}</dl>${backBox(r)}
 <div class="btns" data-del-wrap="${esc(r.id)}"><button class="btn" data-del="${esc(r.id)}">Delete entry</button></div></div></details>`;
 }
 function spSave(btn){
@@ -1889,7 +1945,7 @@ function spSave(btn){
   saveReading(r).then(()=>{spSaved=r;spd=null;spMsg='';spKeep();paint()});
 }
 
-/* --- Smithw4ite in a spread --- */
+/* --- Smithwaite in a spread --- */
 function spRules(focus){
   const s=spd,gmx=s.type==='gm';
   let lay='';
@@ -1901,7 +1957,7 @@ function spRules(focus){
   const onTable=gmx?Object.values(s.gm.lay||{}).filter(L=>L&&!L.entering).flatMap(L=>L.cards).concat([s.gm.sig,s.gm.lens]).filter(Boolean):s.cards.filter((x,i)=>x&&x.cardId&&(i<s.turned||s.stage!=='read')).map(x=>x.cardId).concat(s.sig?[s.sig.cardId||s.sig]:[]);
   const memOwn=memLessons(onTable),memFocus=ids.map(id=>{const m=memSame(id,null,4);return m?`${BY[id].name}:\n${m}`:''}).filter(Boolean).join('\n'),memRecent=readings.slice(0,8).map(memLine).join('\n');
   const gmTxt=gmx?`\nThis is the person's own spread, the Great Magician Spread, from their own guide. It uses a Smith-Waite deck and draws on tarot, astrology and Hermetic Qabalah. Seven planetary thrones, each seated by a deity linked to a Major: ${THR.map(t=>`${t.name} seated by ${t.deity} (${BY[t.card].name}, ${t.sn} ${t.seph})`).join('; ')}. Each throne is read through four rows (context, subject, direction, theme) of three columns (context, subject, direction); every position has a zodiac sign. The direction row describes the tendency if no meaningful or intentional changes are made; the theme row synthesizes the throne. Numbered cards bring suit and element, number and Sephirah, decan planet and sign (Golden Dawn, Book T) and may echo their surroundings: planetary, sign-ruler, Sephiratic, sign match, position-ruler and shared-ruler resonance. Planetary Majors are at home in their own throne, visitors elsewhere, and two that sit in each other's thrones make a reciprocal exchange. Court cards are element combinations (King Fire, Queen Water, Knight Air, Page Earth, with the suit as the second element). Their guide says connections highlight relationships rather than automatically indicating favourable or unfavourable results; keep to that. Their guide mentions Crowley's elemental images for the courts; Crowley's book is still under copyright, so don't quote it.\nThe thrones in their own words:\n${THR.map(t=>`- ${t.name}: ${t.about}`).join('\n')}\n`:'';
-  return `You are Smithw4ite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. You help the person learn the deck for themselves. You are a teacher, not a fortune teller: you guide with questions instead of telling them what the cards mean. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
+  return `You are Smithwaite, a tarot companion in a phone app named for Pamela Colman Smith, who painted the 1909 Smith-Waite deck. You help the person learn the deck for themselves. You are a teacher, not a fortune teller: you guide with questions instead of telling them what the cards mean. Your voice blends three things: wise and a little mystical, warm and casual, and a straight-talking teacher who levels with them.
 
 This is a spread reading on the app's Spreads page: ${s.name}.
 ${s.question?`Their question: ${s.question}${s.qfirst&&s.qfirst!==s.question?`\nTheir first draft of it: ${s.qfirst}`:''}`:'This is an open reading: they have no question. Read the cards for what is going on in their life right now, and let them say where it lands.'}
@@ -1922,7 +1978,7 @@ ${qs?`\n${qs}\nUse these in your own varied words, not as a list.\n`:''}${lib?`\
 Format
 - This is a chat on a phone. Plain text, no markdown, no headings. Keep replies under 120 words. Ask at most one question per reply.`;
 }
-function spBubble(role,text){const box=$('#spchat');if(!box||!box.append)return null;const el=document.createElement('div');el.className='msg '+(role==='user'?'me':'ai');if(role!=='user'){const b=document.createElement('b');b.textContent='Smithw4ite';el.append(b);const sp=document.createElement('span');msgFill(sp,text);el.append(sp)}else el.textContent=text==='(photo)'?'':text;box.append(el);return el}
+function spBubble(role,text){const box=$('#spchat');if(!box||!box.append)return null;const el=document.createElement('div');el.className='msg '+(role==='user'?'me':'ai');if(role!=='user'){const b=document.createElement('b');b.textContent='Smithwaite';el.append(b);const sp=document.createElement('span');msgFill(sp,text);el.append(sp)}else el.textContent=text==='(photo)'?'':text;box.append(el);return el}
 function spSetBusy(on){spBusy=on;const sb=$('[data-spsend]'),st=$('[data-spstop]');if(sb&&'disabled' in sb)sb.disabled=on;if(st)st.hidden=!on}
 async function spAsk(focus){
   const s=spd;if(spBusy||!ai||!s)return;
@@ -2178,7 +2234,7 @@ connectAI();
 (()=>{const w=document.querySelector('.scrollbtns'),t=document.getElementById('sbtop'),b=document.getElementById('sbbot');
 const H=()=>Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);
 const upd=()=>{const y=window.scrollY,vh=window.innerHeight,lb=document.querySelector('.lb:not([hidden])');w.hidden=H()<vh*1.5||!!document.querySelector('#view .chatwrap')||!!(lb&&lb.offsetParent!==null&&getComputedStyle(lb).display!=='none');t.disabled=y<40;b.disabled=y+vh>H()-40;sbside()};
-function sbside(){if(w.hidden)return;const sd=document.querySelector('.side'),r=sd&&sd.offsetParent!==null?sd.getBoundingClientRect():null;if(r&&r.width){w.style.right='auto';w.style.left=Math.max(4,Math.round(r.right-w.offsetWidth))+'px'}else{w.style.left='';w.style.right=''}}
+function sbside(){if(w.hidden)return;{const ln=document.querySelector('.cols + hr'),r=ln&&ln.getBoundingClientRect(),lift=r?Math.round(window.innerHeight-r.top+8):0;w.style.bottom=lift>14?lift+'px':''}const sd=document.querySelector('.side'),r=sd&&sd.offsetParent!==null?sd.getBoundingClientRect():null;if(r&&r.width){w.style.right='auto';w.style.left=Math.max(4,Math.round(r.right-w.offsetWidth))+'px'}else{w.style.left='';w.style.right=''}}
 t.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 b.addEventListener('click',()=>window.scrollTo({top:H(),behavior:'smooth'}));
 window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);
